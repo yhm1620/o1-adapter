@@ -493,6 +493,262 @@ oai_data_t *oai_data_parse_json(const char *json) {
         data->additional_data.ues_thp[i].ul = objectItem->valueint;
     }
 
+     cJSON *oru = cJSON_GetObjectItem(o1, "O-RU");
+    if(oru == 0) {
+        log_error("not found: O-RU");
+        goto failed;
+    }
+    {
+	cJSON *tx_array_carrier = cJSON_GetObjectItem(oru, "tx-array-carrier");
+
+        if(tx_array_carrier == 0) {
+            log_error("not found: tx_array_carrier");
+            goto failed;
+        }
+
+        if(!cJSON_IsArray(tx_array_carrier)) {
+            log_error("tx_array_carrier not array");
+            goto failed;
+        }
+
+        cJSON *tx_array_carrier_element = cJSON_GetArrayItem(tx_array_carrier, 0);
+
+        object = cJSON_GetObjectItem(tx_array_carrier_element, "uplaneconfRU:absolute-frequency-center");
+        if(object == 0) {
+            log_error("not found: uplaneconfRU:absolute-frequency-center");
+            goto failed;
+        }
+        if(!cJSON_IsNumber(object)) {
+            log_error("failed type:  uplaneconfRU:absolute-frequency-center");
+            goto failed;
+        }
+	data->oru.tx_array_carrier.arfcn_center = object->valueint;
+	printf("*******  uplaneconfRU:absolute-frequency-center is %d ******\n", object->valueint);
+
+        object = cJSON_GetObjectItem(tx_array_carrier_element, "uplaneconfRU:center-of-channel-bandwidth");
+        if(object == 0) {
+            log_error("not found: uplaneconfRU:center-of-channel-bandwidth");
+            goto failed;
+        }
+        if(!cJSON_IsNumber(object)) {
+            log_error("failed type:  uplaneconfRU:center-of-channel-bandwidth");
+            goto failed;
+        }
+	data->oru.tx_array_carrier.center_channel_bw = (uint32_t)object->valuedouble;
+	printf("*******  uplaneconfRU:uplaneconfRU:center-of-channel-bandwidth %u\n", (uint32_t)object->valuedouble);
+
+        object = cJSON_GetObjectItem(tx_array_carrier_element, "uplaneconfRU:channel-bandwidth");
+        if(object == 0) {
+            log_error("not found: uplaneconfRU:channel-bandwidth");
+            goto failed;
+        }
+        if(!cJSON_IsNumber(object)) {
+            log_error("failed type:  uplaneconfRU:channel-bandwidth");
+            goto failed;
+        }
+	data->oru.tx_array_carrier.channel_bw = object->valueint;
+	printf("*******  uplaneconfRU:channel-bandwidth %d\n", object->valueint);
+
+	object = cJSON_GetObjectItem(tx_array_carrier_element, "uplaneconfRU:active");
+    	if(object == 0) {
+    	    log_error("not found: uplaneconfRU:active");
+    	    goto failed;
+    	}
+    	if(!cJSON_IsString(object)) {
+    	    log_error("failed type: uplaneconfRU:active");
+    	    goto failed;
+    	}
+	if ( strcmp( object->valuestring, "INACTIVE") == 0 ) data->oru.tx_array_carrier.ru_carrier = INACTIVE;
+	else if ( strcmp( object->valuestring, "SLEEP") == 0 ) data->oru.tx_array_carrier.ru_carrier = SLEEP;
+	else if ( strcmp( object->valuestring, "ACTIVE") == 0 ) data->oru.tx_array_carrier.ru_carrier = ACTIVE;
+	else printf("INAVALID RU CARRIER STATE\n");
+	printf("*******  uplaneconfRU:active %s\n", object->valuestring);
+
+
+	object = cJSON_GetObjectItem(tx_array_carrier_element, "uplaneconfRU:rw-duplex-scheme");
+    	if(object == 0) {
+    	    log_error("not found: uplaneconfRU:rw-duplex-scheme");
+    	    goto failed;
+    	}
+    	if(!cJSON_IsString(object)) {
+    	    log_error("failed type: uplaneconfRU:rw-duplex-scheme");
+    	    goto failed;
+    	}
+	if ( strcmp( object->valuestring, "TDD") == 0 ) data->oru.tx_array_carrier.rw_duplex_scheme = TDD;
+	else if ( strcmp( object->valuestring, "FDD") == 0 ) data->oru.tx_array_carrier.rw_duplex_scheme = FDD;
+	else printf("INAVALID RU CARRIER DUPLEX SCHEME TYPE\n");
+	printf("*******  uplaneconfRU:rw-duplex-scheme %s\n", object->valuestring);
+
+        object = cJSON_GetObjectItem(tx_array_carrier_element, "uplaneconfRU:rw-type");
+        if(object == 0) {
+            log_error("not found: uplaneconfRU:rw-type");
+            goto failed;
+        }
+        if(!cJSON_IsString(object)) {
+            log_error("failed type: uplaneconfRU:rw-type");
+            goto failed;
+        }
+	if ( strcmp( object->valuestring, "LTE") == 0) data->oru.tx_array_carrier.rw_type = LTE;
+	else if ( strcmp( object->valuestring, "NR") == 0) data->oru.tx_array_carrier.rw_type = NR;
+	else printf("INVALID RU CARRIER DUPLEX TYPE\n");
+        printf("*******  uplaneconfRU:rw-type %s\n", object->valuestring);
+
+        object = cJSON_GetObjectItem(tx_array_carrier_element, "uplaneconfRU:gain");
+        if(object == 0) {
+            log_error("not found: uplaneconfRU:gain");
+            goto failed;
+        }
+        if(!cJSON_IsNumber(object)) {
+            log_error("failed type:  uplaneconfRU:gain");
+            goto failed;
+        }
+	data->oru.tx_array_carrier.gain = object->valueint;
+        printf("*******  uplaneconfRU:gain is %d ******\n", object->valueint);
+
+        object = cJSON_GetObjectItem(tx_array_carrier_element, "uplaneconfRU:downlink-radio-frame-offset");
+        if(object == 0) {
+            log_error("not found: uplaneconfRU:downlink-radio-frame-offset");
+            goto failed;
+        }
+        if(!cJSON_IsNumber(object)) {
+            log_error("failed type:  uplaneconfRU:downlink-radio-frame-offset");
+            goto failed;
+        }
+	data->oru.tx_array_carrier.dl_radio_frame_offset = object->valueint;
+        printf("*******  uplaneconfRU:downlink-radio-frame-offset is %d ******\n", object->valueint);
+
+        object = cJSON_GetObjectItem(tx_array_carrier_element, "uplaneconfRU:downlink-sfn-offset");
+        if(object == 0) {
+            log_error("not found: uplaneconfRU:downlink-sfn-offset");
+            goto failed;
+        }
+        if(!cJSON_IsNumber(object)) {
+            log_error("failed type:  uplaneconfRU:downlink-sfn-offset");
+            goto failed;
+        }
+	data->oru.tx_array_carrier.dl_sfn_offset = object->valueint;
+        printf("*******  uplaneconfRU:downlink-sfn-offset is %d ******\n", object->valueint);
+        // data->bwp[0].numberOfRBs = object->valueint;
+
+    }
+    {
+	cJSON *rx_array_carrier = cJSON_GetObjectItem(oru, "rx-array-carrier");
+
+        if(rx_array_carrier == 0) {
+            log_error("not found: rx_array_carrier");
+            goto failed;
+        }
+
+        if(!cJSON_IsArray(rx_array_carrier)) {
+            log_error("rx_array_carrier not array");
+            goto failed;
+        }
+
+        cJSON *rx_array_carrier_element = cJSON_GetArrayItem(rx_array_carrier, 0);
+
+        object = cJSON_GetObjectItem(rx_array_carrier_element, "uplaneconfRU:absolute-frequency-center");
+        if(object == 0) {
+            log_error("not found: uplaneconfRU:absolute-frequency-center");
+            goto failed;
+        }
+        if(!cJSON_IsNumber(object)) {
+            log_error("failed type:  uplaneconfRU:absolute-frequency-center");
+            goto failed;
+        }
+	data->oru.rx_array_carrier.arfcn_center = object->valueint;
+	printf("*******  uplaneconfRU:absolute-frequency-center is %d ******\n", object->valueint);
+
+        object = cJSON_GetObjectItem(rx_array_carrier_element, "uplaneconfRU:center-of-channel-bandwidth");
+        if(object == 0) {
+            log_error("not found: uplaneconfRU:center-of-channel-bandwidth");
+            goto failed;
+        }
+        if(!cJSON_IsNumber(object)) {
+            log_error("failed type:  uplaneconfRU:center-of-channel-bandwidth");
+            goto failed;
+        }
+	data->oru.rx_array_carrier.center_channel_bw = (uint32_t)object->valuedouble;
+	printf("*******  uplaneconfRU:uplaneconfRU:center-of-channel-bandwidth %u\n", (uint32_t)object->valuedouble);
+
+        object = cJSON_GetObjectItem(rx_array_carrier_element, "uplaneconfRU:channel-bandwidth");
+        if(object == 0) {
+            log_error("not found: uplaneconfRU:channel-bandwidth");
+            goto failed;
+        }
+        if(!cJSON_IsNumber(object)) {
+            log_error("failed type:  uplaneconfRU:channel-bandwidth");
+            goto failed;
+        }
+	data->oru.rx_array_carrier.channel_bw = object->valueint;
+	printf("*******  uplaneconfRU:channel-bandwidth %d\n", object->valueint);
+
+	object = cJSON_GetObjectItem(rx_array_carrier_element, "uplaneconfRU:active");
+    	if(object == 0) {
+    	    log_error("not found: uplaneconfRU:active");
+    	    goto failed;
+    	}
+    	if(!cJSON_IsString(object)) {
+    	    log_error("failed type: uplaneconfRU:active");
+    	    goto failed;
+    	}
+	if ( strcmp( object->valuestring, "INACTIVE") == 0 ) data->oru.rx_array_carrier.ru_carrier = INACTIVE;
+	else if ( strcmp( object->valuestring, "SLEEP") == 0 ) data->oru.rx_array_carrier.ru_carrier = SLEEP;
+	else if ( strcmp( object->valuestring, "ACTIVE") == 0 ) data->oru.rx_array_carrier.ru_carrier = ACTIVE;
+	else printf("INAVALID RU CARRIER STATE\n");
+	printf("*******  uplaneconfRU:active %s\n", object->valuestring);
+
+
+        object = cJSON_GetObjectItem(rx_array_carrier_element, "uplaneconfRU:downlink-radio-frame-offset");
+        if(object == 0) {
+            log_error("not found: uplaneconfRU:downlink-radio-frame-offset");
+            goto failed;
+        }
+        if(!cJSON_IsNumber(object)) {
+            log_error("failed type:  uplaneconfRU:downlink-radio-frame-offset");
+            goto failed;
+        }
+	data->oru.rx_array_carrier.dl_radio_frame_offset = object->valueint;
+        printf("*******  uplaneconfRU:downlink-radio-frame-offset is %d ******\n", object->valueint);
+
+        object = cJSON_GetObjectItem(rx_array_carrier_element, "uplaneconfRU:downlink-sfn-offset");
+        if(object == 0) {
+            log_error("not found: uplaneconfRU:downlink-sfn-offset");
+            goto failed;
+        }
+        if(!cJSON_IsNumber(object)) {
+            log_error("failed type:  uplaneconfRU:downlink-sfn-offset");
+            goto failed;
+        }
+	data->oru.rx_array_carrier.dl_sfn_offset = object->valueint;
+        printf("*******  uplaneconfRU:downlink-sfn-offset is %d ******\n", object->valueint);
+
+        object = cJSON_GetObjectItem(rx_array_carrier_element, "uplaneconfRU:gain-correction");
+        if(object == 0) {
+            log_error("not found: uplaneconfRU:gain-correction");
+            goto failed;
+        }
+        if(!cJSON_IsNumber(object)) {
+            log_error("failed type:  uplaneconfRU:gain-correction");
+            goto failed;
+        }
+	data->oru.rx_array_carrier.gain_correction = object->valueint;
+        printf("*******  uplaneconfRU:gain-correction is %d ******\n", object->valueint);
+
+        object = cJSON_GetObjectItem(rx_array_carrier_element, "uplaneconfRU:n-ta-offset");
+        if(object == 0) {
+            log_error("not found: uplaneconfRU:n-ta-offset");
+            goto failed;
+        }
+        if(!cJSON_IsNumber(object)) {
+            log_error("failed type:  uplaneconfRU:n-ta-offset");
+            goto failed;
+        }
+	data->oru.rx_array_carrier.nta_offset = object->valueint;
+        printf("*******  uplaneconfRU:n-ta-offset is %d ******\n", object->valueint);
+        // data->bwp[0].numberOfRBs = object->valueint;
+
+    }
+
     cJSON_Delete(cjson);
     return data;
 

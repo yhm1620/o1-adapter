@@ -80,12 +80,48 @@ typedef struct oai_nrcelldu_data {
     uint32_t sst;
 } oai_nrcelldu_data_t;
 
+typedef enum ru_carrier_active {
+	INACTIVE,
+	SLEEP,
+	ACTIVE
+} ru_carrier_active_t;
+
+typedef enum duplex_scheme {
+	TDD,
+	FDD
+} duplex_scheme_t;
+
+typedef enum carrier_type {
+	LTE,
+	NR
+} carrier_type_t;
+
+typedef struct array_carrier {
+    uint32_t arfcn_center;
+    uint32_t center_channel_bw;
+    uint32_t channel_bw;
+    ru_carrier_active_t ru_carrier;
+    duplex_scheme_t rw_duplex_scheme;
+    carrier_type_t rw_type;
+    uint8_t dl_radio_frame_offset;
+    uint8_t dl_sfn_offset;
+    uint8_t gain_correction;
+    uint8_t gain;
+    uint8_t nta_offset;
+} array_carrier_t;
+
+typedef struct oai_oru_data {
+    array_carrier_t tx_array_carrier;
+    array_carrier_t rx_array_carrier;
+} oai_oru_data_t;
+
 typedef struct oai_data {
     oai_bwp_data_t bwp[2];
     oai_nrcelldu_data_t nrcelldu;
     oai_device_data_t device_data;
     oai_additional_data_t additional_data;
     oai_nrsectcarr_data_t nrsectcarr;
+    oai_oru_data_t oru;
 } oai_data_t;
 
 oai_data_t *oai_data_parse_json(const char *json);

@@ -1333,6 +1333,57 @@ asprintf(&values_running[k_running], "%d", oai->nrsectcarr.bSChannelBwDL);
         }
     }
 
+    char str[10];
+    snprintf(str, sizeof(str), "%d", oai->oru.tx_array_carrier.arfcn_center);
+    rc = sr_set_item_str(netconf_session_running, "/o-ran-uplane-conf:user-plane-configuration/tx-array-carriers[name='txarraycarrier0']/absolute-frequency-center", str, NULL, 0);
+
+    snprintf(str, sizeof(str), "%u", (uint32_t)oai->oru.tx_array_carrier.center_channel_bw);
+    rc = sr_set_item_str(netconf_session_running, "/o-ran-uplane-conf:user-plane-configuration/tx-array-carriers[name='txarraycarrier0']/center-of-channel-bandwidth", str, NULL, 0);
+
+    snprintf(str, sizeof(str), "%d", oai->oru.tx_array_carrier.channel_bw);
+    rc = sr_set_item_str(netconf_session_running, "/o-ran-uplane-conf:user-plane-configuration/tx-array-carriers[name='txarraycarrier0']/channel-bandwidth", str, NULL, 0);
+
+    rc = sr_set_item_str(netconf_session_running, "/o-ran-uplane-conf:user-plane-configuration/tx-array-carriers[name='txarraycarrier0']/active", "INACTIVE", NULL, 0);
+
+    rc = sr_set_item_str(netconf_session_running, "/o-ran-uplane-conf:user-plane-configuration/tx-array-carriers[name='txarraycarrier0']/rw-duplex-scheme", "TDD", NULL, 0);
+
+    rc = sr_set_item_str(netconf_session_running, "/o-ran-uplane-conf:user-plane-configuration/tx-array-carriers[name='txarraycarrier0']/rw-type", "NR", NULL, 0);
+
+    snprintf(str, sizeof(str), "%d", oai->oru.tx_array_carrier.gain);
+    rc = sr_set_item_str(netconf_session_running, "/o-ran-uplane-conf:user-plane-configuration/tx-array-carriers[name='txarraycarrier0']/gain", str, NULL, 0);
+
+    snprintf(str, sizeof(str), "%d", oai->oru.tx_array_carrier.dl_radio_frame_offset);
+    rc = sr_set_item_str(netconf_session_running, "/o-ran-uplane-conf:user-plane-configuration/tx-array-carriers[name='txarraycarrier0']/downlink-radio-frame-offset", str, NULL, 0);
+
+    snprintf(str, sizeof(str), "%d", oai->oru.tx_array_carrier.dl_sfn_offset);
+    rc = sr_set_item_str(netconf_session_running, "/o-ran-uplane-conf:user-plane-configuration/tx-array-carriers[name='txarraycarrier0']/downlink-sfn-offset", str, NULL, 0);
+    rc = sr_apply_changes(netconf_session_running, 0);
+
+
+    snprintf(str, sizeof(str), "%d", oai->oru.rx_array_carrier.arfcn_center);
+    rc = sr_set_item_str(netconf_session_running, "/o-ran-uplane-conf:user-plane-configuration/rx-array-carriers[name='rxarraycarrier0']/absolute-frequency-center", str, NULL, 0);
+
+    snprintf(str, sizeof(str), "%u", oai->oru.rx_array_carrier.center_channel_bw);
+    rc = sr_set_item_str(netconf_session_running, "/o-ran-uplane-conf:user-plane-configuration/rx-array-carriers[name='rxarraycarrier0']/center-of-channel-bandwidth", str, NULL, 0);
+
+    snprintf(str, sizeof(str), "%d", oai->oru.rx_array_carrier.channel_bw);
+    rc = sr_set_item_str(netconf_session_running, "/o-ran-uplane-conf:user-plane-configuration/rx-array-carriers[name='rxarraycarrier0']/channel-bandwidth", str, NULL, 0);
+
+    rc = sr_set_item_str(netconf_session_running, "/o-ran-uplane-conf:user-plane-configuration/rx-array-carriers[name='rxarraycarrier0']/active", "INACTIVE", NULL, 0);
+
+    snprintf(str, sizeof(str), "%d", oai->oru.rx_array_carrier.dl_radio_frame_offset);
+    rc = sr_set_item_str(netconf_session_running, "/o-ran-uplane-conf:user-plane-configuration/rx-array-carriers[name='rxarraycarrier0']/downlink-radio-frame-offset", str, NULL, 0);
+
+    snprintf(str, sizeof(str), "%d", oai->oru.rx_array_carrier.dl_sfn_offset);
+    rc = sr_set_item_str(netconf_session_running, "/o-ran-uplane-conf:user-plane-configuration/rx-array-carriers[name='rxarraycarrier0']/downlink-sfn-offset", str, NULL, 0);
+
+    rc = sr_set_item_str(netconf_session_running, "/o-ran-uplane-conf:user-plane-configuration/rx-array-carriers[name='rxarraycarrier0']/gain-correction", "0.0", NULL, 0);
+
+    rc = sr_set_item_str(netconf_session_running, "/o-ran-uplane-conf:user-plane-configuration/rx-array-carriers[name='rxarraycarrier0']/n-ta-offset", "25600", NULL, 0);
+
+    rc = sr_apply_changes(netconf_session_running, 0);
+
+
     rc = netconf_data_register_callbacks();
     if(rc != 0) {
         log_error("netconf_data_register_callbacks");
