@@ -31,6 +31,9 @@ declare yang_files=(
     "ietf-inet-types.yang"
     "ietf-yang-schema-mount@2019-01-14.yang"
     "ietf-yang-types@2013-07-15.yang"
+    "ietf-yang-types.yang"
+    "iana-hardware.yang"
+    "ietf-hardware.yang"
 
     "_3gpp-common-yang-extensions.yang"
     "_3gpp-common-yang-types.yang"
@@ -58,10 +61,25 @@ declare yang_files=(
     "_3gpp-nr-nrm-nrsectorcarrier.yang"
     "_3gpp-common-filemanagement.yang"
     "_3gpp-nr-nrm-ep.yang"
+
+    "o-ran-interfaces.yang"
+    "o-ran-processing-element.yang"
+    "o-ran-compression-factors.yang"
+    "o-ran-module-cap.yang"
+    "o-ran-hardware.yang"
+    "o-ran-common-yang-types.yang"
+    "o-ran-delay-management.yang"
+    "o-ran-uplane-conf.yang"
+    "o-ran-operations.yang"
+    "o-ran-aggregation-base.yang"
+    "o-ran-agg-uplane-conf.yang"
 )
 
 # checkAL ERROR IN 3GPP FILES
 sed -i 's/length 6/length 8/g' $DIRBIN/yang/_3gpp-5g-common-yang-types.yang
+
+sysrepoctl -i ./yang/o-ran-wg4-features.yang -s "$DIR_YANGS"
+sysrepoctl -i ./yang/o-ran-usermgmt.yang -I o-ran-usermgmt-init.xml
 
 for file in "${yang_files[@]}"
 do

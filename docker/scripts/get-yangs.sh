@@ -54,6 +54,7 @@ rm "$FILE_DOWNLOADZIP"
 # fill yang folder
 cp "$DIR_AVAILABLE_YANGS/"_3gpp-common*.yang "$DIR_YANGS"
 cp "$DIR_AVAILABLE_YANGS/"ietf-*.yang "$DIR_YANGS/"
+cp "$DIR_AVAILABLE_YANGS/"iana-*.yang "$DIR_YANGS/"
 
 declare special_files=(
     "_3gpp-5g-common-yang-types.yang"
@@ -67,6 +68,19 @@ declare special_files=(
     "_3gpp-nr-nrm-gnbdufunction.yang"
     "_3gpp-nr-nrm-nrsectorcarrier.yang"
     "_3gpp-nr-nrm-nrcelldu.yang"
+    "o-ran-interfaces.yang"
+    "o-ran-processing-element.yang"
+    "o-ran-compression-factors.yang"
+    "o-ran-module-cap.yang"
+    "o-ran-hardware.yang"
+    "o-ran-common-yang-types.yang"
+    "o-ran-delay-management.yang"
+    "o-ran-uplane-conf.yang"
+    "o-ran-wg4-features.yang"
+    "o-ran-usermgmt.yang"
+    "o-ran-operations.yang"
+    "o-ran-aggregation-base.yang"
+    "o-ran-agg-uplane-conf.yang"
 )
 
 for file in "${special_files[@]}"
