@@ -514,7 +514,6 @@ int netconf_data_update_full(const oai_data_t *oai) {
                 ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/aggressorSetRef", NRCELLDU_XPATH);
                 k_running++;
 
-/* **********************************************POPULATING NR SECTOR CARRIER CONFIGS************************************************ */
             ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/_3gpp-nr-nrm-nrsectorcarrier:NRSectorCarrier[id='ManagedElement=%s, GNBDUFunction=%d']", GNBDU_FUNCTION_XPATH, netconf_config->info.node_id, netconf_config->info.gnb_du_id);
             NRSECTORCARRIER_XPATH = xpath_running[k_running];
             k_running++;
@@ -522,156 +521,46 @@ int netconf_data_update_full(const oai_data_t *oai) {
                 STRDUP_OR_FAIL(goto failure, values_running[k_running], "1");
                 ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/priorityLabel", NRSECTORCARRIER_XPATH);
                 k_running++;
-asprintf(&values_running[k_running], "%s", oai->nrsectcarr.txDirection);
-                if(values_running[k_running] == 0) {
-                    log_error("asprintf failed");
-                goto failure;
-           }
 
-            values_running[k_running] = strdup("UL");
-            if(values_running[k_running] == 0) {
-                log_error("strdup failed");
-                goto failure;
-            }
-
-            asprintf(&xpath_running[k_running], "%s/attributes/txDirection", NRSECTORCARRIER_XPATH);
-            if(xpath_running[k_running] == 0) {
-                    log_error("asprintf failed");
-                    goto failure;
-                }
+                //ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%s", oai->nrsectcarr.txDirection); //checkRS
+                values_running[k_running] = strdup("UL");
+                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/txDirection", NRSECTORCARRIER_XPATH);
                 k_running++;
 
 
- asprintf(&values_running[k_running], "%d", oai->nrsectcarr.configuredMaxTxPower);
-                if(values_running[k_running] == 0) {
-                    log_error("asprintf failed");
-                goto failure;
-           }
-
-            values_running[k_running] = strdup("50");
-            if(values_running[k_running] == 0) {
-                log_error("strdup failed");
-                goto failure;
-            }
-
-            asprintf(&xpath_running[k_running], "%s/attributes/configuredMaxTxPower", NRSECTORCARRIER_XPATH);
-            if(xpath_running[k_running] == 0) {
-                    log_error("asprintf failed");
-                    goto failure;
-                }
+                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrsectcarr.configuredMaxTxPower);
+                //STRDUP_OR_FAIL(goto failure, values_running[k_running], "50");
+                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/configuredMaxTxPower", NRSECTORCARRIER_XPATH);
                 k_running++;
 
- asprintf(&values_running[k_running], "%d", oai->nrsectcarr.configuredMaxTxEIRP);
-                if(values_running[k_running] == 0) {
-                    log_error("asprintf failed");
-                goto failure;
-           }
-
-            values_running[k_running] = strdup("100");
-            if(values_running[k_running] == 0) {
-                log_error("strdup failed");
-                goto failure;
-            }
-
-            asprintf(&xpath_running[k_running], "%s/attributes/configuredMaxTxEIRP", NRSECTORCARRIER_XPATH);
-            if(xpath_running[k_running] == 0) {
-                    log_error("asprintf failed");
-                    goto failure;
-                }
+                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrsectcarr.configuredMaxTxEIRP);
+                //values_running[k_running] = strdup("100");
+                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/configuredMaxTxEIRP", NRSECTORCARRIER_XPATH);
                 k_running++;
 
-
-
- asprintf(&values_running[k_running], "%d", oai->nrsectcarr.arfcnDL);
-                if(values_running[k_running] == 0) {
-                    log_error("asprintf failed");
-                goto failure;
-           }
-
-            values_running[k_running] = strdup("104");
-            if(values_running[k_running] == 0) {
-                log_error("strdup failed");
-                goto failure;
-            }
-
-            asprintf(&xpath_running[k_running], "%s/attributes/arfcnDL", NRSECTORCARRIER_XPATH);
-            if(xpath_running[k_running] == 0) {
-                    log_error("asprintf failed");
-                    goto failure;
-                }
+                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrsectcarr.arfcnDL);
+                //values_running[k_running] = strdup("104");
+                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/arfcnDL", NRSECTORCARRIER_XPATH);
                 k_running++;
 
- asprintf(&values_running[k_running], "%d", oai->nrsectcarr.arfcnUL);
-                if(values_running[k_running] == 0) {
-                    log_error("asprintf failed");
-                goto failure;
-           }
-
-            values_running[k_running] = strdup("104");
-            if(values_running[k_running] == 0) {
-                log_error("strdup failed");
-                goto failure;
-            }
-
-            asprintf(&xpath_running[k_running], "%s/attributes/arfcnUL", NRSECTORCARRIER_XPATH);
-            if(xpath_running[k_running] == 0) {
-                    log_error("asprintf failed");
-                    goto failure;
-                }
-                k_running++;
-		
-asprintf(&values_running[k_running], "%d", oai->nrsectcarr.bSChannelBwDL);
-                if(values_running[k_running] == 0) {
-                    log_error("asprintf failed");
-                goto failure;
-           }
-
-            values_running[k_running] = strdup("60");
-            if(values_running[k_running] == 0) {
-                log_error("strdup failed");
-                goto failure;
-            }
-
-            asprintf(&xpath_running[k_running], "%s/attributes/bSChannelBwDL", NRSECTORCARRIER_XPATH);                 if(xpath_running[k_running] == 0) {
-                    log_error("asprintf failed");
-                    goto failure;
-                }
+                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrsectcarr.arfcnUL);
+                //values_running[k_running] = strdup("104");
+                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/arfcnUL", NRSECTORCARRIER_XPATH);
                 k_running++;
 
-		asprintf(&values_running[k_running], "%d", oai->nrsectcarr.bSChannelBwUL);
-                if(values_running[k_running] == 0) {
-                    log_error("asprintf failed");
-                goto failure;
-           }
-
-            values_running[k_running] = strdup("60");
-            if(values_running[k_running] == 0) {
-                log_error("strdup failed");
-                goto failure;
-            }
-
-            asprintf(&xpath_running[k_running], "%s/attributes/bSChannelBwUL", NRSECTORCARRIER_XPATH);                 if(xpath_running[k_running] == 0) {
-                    log_error("asprintf failed");
-                    goto failure;
-                }
+                //ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrsectcarr.bSChannelBwDL); //checkRS
+                values_running[k_running] = strdup("60");
+                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/bSChannelBwDL", NRSECTORCARRIER_XPATH);
                 k_running++;
 
-		                asprintf(&values_running[k_running], "%s", oai->nrsectcarr.sectorEquipmentFunctionRef);
-                if(values_running[k_running] == 0) {
-                    log_error("asprintf failed");
-                goto failure;
-           }
+                //ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrsectcarr.bSChannelBwUL); //checkRS
+                values_running[k_running] = strdup("60");
+                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/bSChannelBwUL", NRSECTORCARRIER_XPATH);
+                k_running++;
 
-            values_running[k_running] = strdup("Tuf=Jy,H:u=|");
-            if(values_running[k_running] == 0) {
-                log_error("strdup failed");
-                goto failure;
-            }
-
-            asprintf(&xpath_running[k_running], "%s/attributes/sectorEquipmentFunctionRef", NRSECTORCARRIER_XPATH);                 if(xpath_running[k_running] == 0) {
-                    log_error("asprintf failed");
-                    goto failure;
-                }
+                //ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%s", oai->nrsectcarr.sectorEquipmentFunctionRef);
+                values_running[k_running] = strdup("Tuf=Jy,H:u=|");
+                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/sectorEquipmentFunctionRef", NRSECTORCARRIER_XPATH);
                 k_running++;
 
 
