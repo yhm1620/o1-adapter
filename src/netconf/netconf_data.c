@@ -163,6 +163,25 @@ int netconf_data_free() {
     return 0;
 }
 
+
+#define ASPRINTF_OR_FAIL(ACTION, VAR, ...) \
+  do { \
+    asprintf(VAR, __VA_ARGS__); \
+    if(VAR == 0) { \
+        log_error("asprintf failed"); \
+        ACTION; \
+    } \
+  } while (0)
+
+#define STRDUP_OR_FAIL(ACTION, VAR, STR) \
+  do { \
+    VAR = strdup(STR); \
+    if(VAR == 0) { \
+        log_error("asprintf failed"); \
+        ACTION; \
+    } \
+  } while (0)
+
 int netconf_data_update_full(const oai_data_t *oai) {
     int rc = 0;
 
@@ -211,319 +230,115 @@ int netconf_data_update_full(const oai_data_t *oai) {
 
     int k_running = 0, k_operational = 0;
 
-    asprintf(&xpath_running[k_running], "/_3gpp-common-managed-element:ManagedElement[id='ManagedElement=%s']", netconf_config->info.node_id);
-    if(xpath_running[k_running] == 0) {
-        log_error("asprintf failed");
-        goto failure;
-    }
+    ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "/_3gpp-common-managed-element:ManagedElement[id='ManagedElement=%s']", netconf_config->info.node_id);
     MANAGED_ELEMENT_XPATH = xpath_running[k_running];
     k_running++;
 
-    asprintf(&xpath_operational[k_operational], "/_3gpp-common-managed-element:ManagedElement[id='ManagedElement=%s']", netconf_config->info.node_id);
-    if(xpath_operational[k_operational] == 0) {
-        log_error("asprintf failed");
-        goto failure;
-    }
+    ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "/_3gpp-common-managed-element:ManagedElement[id='ManagedElement=%s']", netconf_config->info.node_id);
     MANAGED_ELEMENT_XPATH_OPER = xpath_operational[k_operational];
     k_operational++;
         
-        values_running[k_running] = strdup("1");
-        if(values_running[k_running] == 0) {
-            log_error("strdup failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/priorityLabel", MANAGED_ELEMENT_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        STRDUP_OR_FAIL(goto failure, values_running[k_running], "1");
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/priorityLabel", MANAGED_ELEMENT_XPATH);
         k_running++;
 
-        asprintf(&values_operational[k_running], "ip-v4-address=%s", netconf_config->network.host);
-        if(values_operational[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
-        asprintf(&xpath_operational[k_running], "%s/attributes/dnPrefix", MANAGED_ELEMENT_XPATH);
-        if(xpath_operational[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &values_operational[k_running], "ip-v4-address=%s", netconf_config->network.host);
+        ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_running], "%s/attributes/dnPrefix", MANAGED_ELEMENT_XPATH);
         k_running++;
 
-        values_operational[k_operational] = strdup(netconf_config->info.location_name);
-        if(values_operational[k_operational] == 0) {
-            log_error("strdup failed");
-            goto failure;
-        }
-        asprintf(&xpath_operational[k_operational], "%s/attributes/locationName", MANAGED_ELEMENT_XPATH_OPER);
-        if(xpath_operational[k_operational] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        STRDUP_OR_FAIL(goto failure, values_operational[k_operational], netconf_config->info.location_name);
+        ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "%s/attributes/locationName", MANAGED_ELEMENT_XPATH_OPER);
         k_operational++;
 
-        values_operational[k_operational] = strdup(netconf_config->info.managed_by);
-        if(values_operational[k_operational] == 0) {
-            log_error("strdup failed");
-            goto failure;
-        }
-        asprintf(&xpath_operational[k_operational], "%s/attributes/managedBy", MANAGED_ELEMENT_XPATH_OPER);
-        if(xpath_operational[k_operational] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        STRDUP_OR_FAIL(goto failure, values_operational[k_operational], netconf_config->info.managed_by);
+        ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "%s/attributes/managedBy", MANAGED_ELEMENT_XPATH_OPER);
         k_operational++;
 
-        values_operational[k_operational] = strdup(netconf_config->info.managed_element_type);
-        if(values_operational[k_operational] == 0) {
-            log_error("strdup failed");
-            goto failure;
-        }
-        asprintf(&xpath_operational[k_operational], "%s/attributes/managedElementTypeList", MANAGED_ELEMENT_XPATH_OPER);
-        if(xpath_operational[k_operational] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        STRDUP_OR_FAIL(goto failure, values_operational[k_operational], netconf_config->info.managed_element_type);
+        ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "%s/attributes/managedElementTypeList", MANAGED_ELEMENT_XPATH_OPER);
         k_operational++;
 
-        values_operational[k_operational] = strdup(oai->device_data.vendor);
-        if(values_operational[k_operational] == 0) {
-            log_error("strdup failed");
-            goto failure;
-        }
-        asprintf(&xpath_operational[k_operational], "%s/attributes/vendorName", MANAGED_ELEMENT_XPATH_OPER);
-        if(xpath_operational[k_operational] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        STRDUP_OR_FAIL(goto failure, values_operational[k_operational], oai->device_data.vendor);
+        ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "%s/attributes/vendorName", MANAGED_ELEMENT_XPATH_OPER);
         k_operational++;
 
-        values_operational[k_operational] = strdup(netconf_config->software_version);
-        if(values_operational[k_operational] == 0) {
-            log_error("strdup failed");
-            goto failure;
-        }
-        asprintf(&xpath_operational[k_operational], "%s/attributes/swVersion", MANAGED_ELEMENT_XPATH_OPER);
-        if(xpath_operational[k_operational] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        STRDUP_OR_FAIL(goto failure, values_operational[k_operational], netconf_config->software_version);
+        ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "%s/attributes/swVersion", MANAGED_ELEMENT_XPATH_OPER);
         k_operational++;
 
-        asprintf(&xpath_operational[k_operational], "%s/attributes/SupportedPerfMetricGroups", MANAGED_ELEMENT_XPATH_OPER);
-        if(xpath_operational[k_operational] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "%s/attributes/SupportedPerfMetricGroups", MANAGED_ELEMENT_XPATH_OPER);
         k_operational++;
 
-            values_operational[k_operational] = strdup("DRB.UEThpDl");
-            if(values_operational[k_operational] == 0) {
-                log_error("strdup failed");
-                goto failure;
-            }
-            asprintf(&xpath_operational[k_operational], "%s/attributes/SupportedPerfMetricGroups/performanceMetrics", MANAGED_ELEMENT_XPATH_OPER);
-            if(xpath_operational[k_operational] == 0) {
-                log_error("asprintf failed");
-                goto failure;
-            }
+            STRDUP_OR_FAIL(goto failure, values_operational[k_operational], "DRB.UEThpDl");
+            ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "%s/attributes/SupportedPerfMetricGroups/performanceMetrics", MANAGED_ELEMENT_XPATH_OPER);
             k_operational++;
 
-            values_operational[k_operational] = strdup("DRB.UEThpUl");
-            if(values_operational[k_operational] == 0) {
-                log_error("strdup failed");
-                goto failure;
-            }
-            asprintf(&xpath_operational[k_operational], "%s/attributes/SupportedPerfMetricGroups/performanceMetrics", MANAGED_ELEMENT_XPATH_OPER);
-            if(xpath_operational[k_operational] == 0) {
-                log_error("asprintf failed");
-                goto failure;
-            }
+            STRDUP_OR_FAIL(goto failure, values_operational[k_operational], "DRB.UEThpUl");
+            ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "%s/attributes/SupportedPerfMetricGroups/performanceMetrics", MANAGED_ELEMENT_XPATH_OPER);
             k_operational++;
 
-            values_operational[k_operational] = strdup("DRB.MeanActiveUeDl");
-            if(values_operational[k_operational] == 0) {
-                log_error("strdup failed");
-                goto failure;
-            }
-            asprintf(&xpath_operational[k_operational], "%s/attributes/SupportedPerfMetricGroups/performanceMetrics", MANAGED_ELEMENT_XPATH_OPER);
-            if(xpath_operational[k_operational] == 0) {
-                log_error("asprintf failed");
-                goto failure;
-            }
+            STRDUP_OR_FAIL(goto failure, values_operational[k_operational], "DRB.MeanActiveUeDl");
+            ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "%s/attributes/SupportedPerfMetricGroups/performanceMetrics", MANAGED_ELEMENT_XPATH_OPER);
             k_operational++;
 
-            values_operational[k_operational] = strdup("DRB.MaxActiveUeDl");
-            if(values_operational[k_operational] == 0) {
-                log_error("strdup failed");
-                goto failure;
-            }
-            asprintf(&xpath_operational[k_operational], "%s/attributes/SupportedPerfMetricGroups/performanceMetrics", MANAGED_ELEMENT_XPATH_OPER);
-            if(xpath_operational[k_operational] == 0) {
-                log_error("asprintf failed");
-                goto failure;
-            }
+            STRDUP_OR_FAIL(goto failure, values_operational[k_operational], "DRB.MaxActiveUeDl");
+            ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "%s/attributes/SupportedPerfMetricGroups/performanceMetrics", MANAGED_ELEMENT_XPATH_OPER);
             k_operational++;
 
-            values_operational[k_operational] = strdup("DRB.MeanActiveUeUl");
-            if(values_operational[k_operational] == 0) {
-                log_error("strdup failed");
-                goto failure;
-            }
-            asprintf(&xpath_operational[k_operational], "%s/attributes/SupportedPerfMetricGroups/performanceMetrics", MANAGED_ELEMENT_XPATH_OPER);
-            if(xpath_operational[k_operational] == 0) {
-                log_error("asprintf failed");
-                goto failure;
-            }
+            STRDUP_OR_FAIL(goto failure, values_operational[k_operational], "DRB.MeanActiveUeUl");
+            ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "%s/attributes/SupportedPerfMetricGroups/performanceMetrics", MANAGED_ELEMENT_XPATH_OPER);
             k_operational++;
 
-            values_operational[k_operational] = strdup("DRB.MaxActiveUeUl");
-            if(values_operational[k_operational] == 0) {
-                log_error("strdup failed");
-                goto failure;
-            }
-            asprintf(&xpath_operational[k_operational], "%s/attributes/SupportedPerfMetricGroups/performanceMetrics", MANAGED_ELEMENT_XPATH_OPER);
-            if(xpath_operational[k_operational] == 0) {
-                log_error("asprintf failed");
-                goto failure;
-            }
+            STRDUP_OR_FAIL(goto failure, values_operational[k_operational], "DRB.MaxActiveUeUl");
+            ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "%s/attributes/SupportedPerfMetricGroups/performanceMetrics", MANAGED_ELEMENT_XPATH_OPER);
             k_operational++;
 
-            values_operational[k_operational] = strdup("900");
-            if(values_operational[k_operational] == 0) {
-                log_error("strdup failed");
-                goto failure;
-            }
-            asprintf(&xpath_operational[k_operational], "%s/attributes/SupportedPerfMetricGroups/granularityPeriods", MANAGED_ELEMENT_XPATH_OPER);
-            if(xpath_operational[k_operational] == 0) {
-                log_error("asprintf failed");
-                goto failure;
-            }
+            STRDUP_OR_FAIL(goto failure, values_operational[k_operational], "900");
+            ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "%s/attributes/SupportedPerfMetricGroups/granularityPeriods", MANAGED_ELEMENT_XPATH_OPER);
             k_operational++;
 
-            values_operational[k_operational] = strdup("FILE_BASED_LOC_SET_BY_PRODUCER");
-            if(values_operational[k_operational] == 0) {
-                log_error("strdup failed");
-                goto failure;
-            }
-            asprintf(&xpath_operational[k_operational], "%s/attributes/SupportedPerfMetricGroups/reportingMethods", MANAGED_ELEMENT_XPATH_OPER);
-            if(xpath_operational[k_operational] == 0) {
-                log_error("asprintf failed");
-                goto failure;
-            }
+            STRDUP_OR_FAIL(goto failure, values_operational[k_operational], "FILE_BASED_LOC_SET_BY_PRODUCER");
+            ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "%s/attributes/SupportedPerfMetricGroups/reportingMethods", MANAGED_ELEMENT_XPATH_OPER);
             k_operational++;
 
-            values_operational[k_operational] = strdup("FILE_BASED_LOC_SET_BY_CONSUMER");
-            if(values_operational[k_operational] == 0) {
-                log_error("strdup failed");
-                goto failure;
-            }
-            asprintf(&xpath_operational[k_operational], "%s/attributes/SupportedPerfMetricGroups/reportingMethods", MANAGED_ELEMENT_XPATH_OPER);
-            if(xpath_operational[k_operational] == 0) {
-                log_error("asprintf failed");
-                goto failure;
-            }
+            STRDUP_OR_FAIL(goto failure, values_operational[k_operational], "FILE_BASED_LOC_SET_BY_CONSUMER");
+            ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "%s/attributes/SupportedPerfMetricGroups/reportingMethods", MANAGED_ELEMENT_XPATH_OPER);
             k_operational++;
 
-        asprintf(&xpath_running[k_running], "%s/_3gpp-nr-nrm-gnbdufunction:GNBDUFunction[id='ManagedElement=%s,GNBDUFunction=%d']", MANAGED_ELEMENT_XPATH, netconf_config->info.node_id, netconf_config->info.gnb_du_id);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/_3gpp-nr-nrm-gnbdufunction:GNBDUFunction[id='ManagedElement=%s,GNBDUFunction=%d']", MANAGED_ELEMENT_XPATH, netconf_config->info.node_id, netconf_config->info.gnb_du_id);
         GNBDU_FUNCTION_XPATH = xpath_running[k_running];
         k_running++;
 
-            values_running[k_running] = strdup("1");
-            if(values_running[k_running] == 0) {
-                log_error("strdup failed");
-                goto failure;
-            }
-            asprintf(&xpath_running[k_running], "%s/attributes/priorityLabel", GNBDU_FUNCTION_XPATH);
-            if(xpath_running[k_running] == 0) {
-                log_error("asprintf failed");
-                goto failure;
-            }
+            STRDUP_OR_FAIL(goto failure, values_running[k_running], "1");
+            ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/priorityLabel", GNBDU_FUNCTION_XPATH);
             k_running++;
 
-            asprintf(&values_running[k_running], "%d", oai->device_data.gnbId);
-            if(values_running[k_running] == 0) {
-                log_error("asprintf failed");
-                goto failure;
-            }
-            asprintf(&xpath_running[k_running], "%s/attributes/gNBId", GNBDU_FUNCTION_XPATH);
-            if(xpath_running[k_running] == 0) {
-                log_error("asprintf failed");
-                goto failure;
-            }
+            ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->device_data.gnbId);
+            ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/gNBId", GNBDU_FUNCTION_XPATH);
             k_running++;
 
-            values_running[k_running] = strdup("32");
-            if(values_running[k_running] == 0) {
-                log_error("strdup failed");
-                goto failure;
-            }
-            asprintf(&xpath_running[k_running], "%s/attributes/gNBIdLength", GNBDU_FUNCTION_XPATH);
-            if(xpath_running[k_running] == 0) {
-                log_error("asprintf failed");
-                goto failure;
-            }
+            STRDUP_OR_FAIL(goto failure, values_running[k_running], "32");
+            ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/gNBIdLength", GNBDU_FUNCTION_XPATH);
             k_running++;
 
-            asprintf(&values_running[k_running], "%d", netconf_config->info.gnb_du_id);
-            if(values_running[k_running] == 0) {
-                log_error("asprintf failed");
-                goto failure;
-            }
-            asprintf(&xpath_running[k_running], "%s/attributes/gNBDUId", GNBDU_FUNCTION_XPATH);
-            if(xpath_running[k_running] == 0) {
-                log_error("asprintf failed");
-                goto failure;
-            }
+            ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", netconf_config->info.gnb_du_id);
+            ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/gNBDUId", GNBDU_FUNCTION_XPATH);
             k_running++;
 
-            asprintf(&values_running[k_running], "%s-DU-%d", oai->device_data.gnbName, netconf_config->info.gnb_du_id);
-            if(values_running[k_running] == 0) {
-                log_error("asprintf failed");
-                goto failure;
-            }
-            asprintf(&xpath_running[k_running], "%s/attributes/gNBDUName", GNBDU_FUNCTION_XPATH);
-            if(xpath_running[k_running] == 0) {
-                log_error("asprintf failed");
-                goto failure;
-            }
+            ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%s-DU-%d", oai->device_data.gnbName, netconf_config->info.gnb_du_id);
+            ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/gNBDUName", GNBDU_FUNCTION_XPATH);
             k_running++;
 
-            asprintf(&xpath_running[k_running], "%s/_3gpp-nr-nrm-bwp:BWP[id='Downlink']", GNBDU_FUNCTION_XPATH);
-            if(xpath_running[k_running] == 0) {
-                log_error("asprintf failed");
-                goto failure;
-            }
+            ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/_3gpp-nr-nrm-bwp:BWP[id='Downlink']", GNBDU_FUNCTION_XPATH);
             BWP_DOWNLINK_XPATH = xpath_running[k_running];
             k_running++;
 
-                values_running[k_running] = strdup("1");
-                if(values_running[k_running] == 0) {
-                    log_error("strdup failed");
-                    goto failure;
-                }
-                asprintf(&xpath_running[k_running], "%s/attributes/priorityLabel", BWP_DOWNLINK_XPATH);
-                if(xpath_running[k_running] == 0) {
-                    log_error("asprintf failed");
-                    goto failure;
-                }
+                STRDUP_OR_FAIL(goto failure, values_running[k_running], "1");
+                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/priorityLabel", BWP_DOWNLINK_XPATH);
                 k_running++;
 
-                asprintf(&values_running[k_running], "%d", oai->bwp[0].subCarrierSpacing);
-                if(values_running[k_running] == 0) {
-                    log_error("asprintf failed");
-                    goto failure;
-                }
-                asprintf(&xpath_running[k_running], "%s/attributes/subCarrierSpacing", BWP_DOWNLINK_XPATH);
-                if(xpath_running[k_running] == 0) {
-                    log_error("asprintf failed");
-                    goto failure;
-                }
+                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->bwp[0].subCarrierSpacing);
+                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/subCarrierSpacing", BWP_DOWNLINK_XPATH);
                 k_running++;
 
                 asprintf(&values_running[k_running], "%s", "DL");
