@@ -1257,11 +1257,7 @@ int netconf_data_update_alarm(const alarm_t *alarm, int notification_id) {
         xpath_running[i] = 0;
     }
 
-    asprintf(&xpath_running[k_running], "%s/attributes/alarmRecords[alarmId='%s-%s']", ALARMLIST_XPATH, alarm->object_instance, alarm->alarm);
-    if(xpath_running[k_running] == 0) {
-        log_error("asprintf failed");
-        goto failure;
-    }
+    ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/alarmRecords[alarmId='%s-%s']", ALARMLIST_XPATH, alarm->object_instance, alarm->alarm);
     ALARM_XPATH[i] = xpath_running[k_running];
     k_running++;
 
@@ -1270,21 +1266,11 @@ int netconf_data_update_alarm(const alarm_t *alarm, int notification_id) {
             severity = alarm->severity;
         }
 
-        values_running[k_running] = strdup(alarm_severity_to_str(severity));
-        if(values_running[k_running] == 0) {
-            log_error("strdup failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/perceivedSeverity", ALARM_XPATH[i]);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        STRDUP_OR_FAIL(goto failure, values_running[k_running], alarm_severity_to_str(severity));
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/perceivedSeverity", ALARM_XPATH[i]);
         k_running++;
 
     stop_k_running = k_running;
-
-
 
     // find k_operational
     int k_operational = 0;
@@ -1313,73 +1299,29 @@ int netconf_data_update_alarm(const alarm_t *alarm, int notification_id) {
         xpath_operational[i] = 0;
     }
 
-    asprintf(&xpath_operational[k_operational], "%s/attributes/alarmRecords[alarmId='%s-%s']", ALARMLIST_XPATH, alarm->object_instance, alarm->alarm);
-    if(xpath_operational[k_operational] == 0) {
-        log_error("asprintf failed");
-        goto failure;
-    }
+    ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "%s/attributes/alarmRecords[alarmId='%s-%s']", ALARMLIST_XPATH, alarm->object_instance, alarm->alarm);
     ALARM_XPATH_OPER[i] = xpath_operational[k_operational];
     k_operational++;
 
-        values_operational[k_operational] = strdup(alarm->object_instance);
-        if(values_operational[k_operational] == 0) {
-            log_error("strdup failed");
-            goto failure;
-        }
-        asprintf(&xpath_operational[k_operational], "%s/objectInstance", ALARM_XPATH_OPER[i]);
-        if(xpath_operational[k_operational] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        STRDUP_OR_FAIL(goto failure, values_operational[k_operational], alarm->object_instance);
+        ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "%s/objectInstance", ALARM_XPATH_OPER[i]);
         k_operational++;
 
-        asprintf(&values_operational[k_operational], "%d", notification_id);
-        if(values_operational[k_operational] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
-        asprintf(&xpath_operational[k_operational], "%s/notificationId", ALARM_XPATH_OPER[i]);
-        if(xpath_operational[k_operational] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &values_operational[k_operational], "%d", notification_id);
+        ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "%s/notificationId", ALARM_XPATH_OPER[i]);
         k_operational++;
 
-        values_operational[k_operational] = strdup(alarm_type_to_str(alarm->type));
-        if(values_operational[k_operational] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
-        asprintf(&xpath_operational[k_operational], "%s/alarmType", ALARM_XPATH_OPER[i]);
-        if(xpath_operational[k_operational] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        STRDUP_OR_FAIL(goto failure, values_operational[k_operational], alarm_type_to_str(alarm->type));
+        ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "%s/alarmType", ALARM_XPATH_OPER[i]);
         k_operational++;
 
-        values_operational[k_operational] = strdup("unset");
-        if(values_operational[k_operational] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
-        asprintf(&xpath_operational[k_operational], "%s/probableCause", ALARM_XPATH_OPER[i]);
-        if(xpath_operational[k_operational] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        STRDUP_OR_FAIL(goto failure, values_operational[k_operational], "unset");
+        ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "%s/probableCause", ALARM_XPATH_OPER[i]);
         k_operational++;
 
         // alarmChangedTime - not set until data is available
-        values_operational[k_operational] = strdup(now);
-        if(values_operational[k_operational] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
-        asprintf(&xpath_operational[k_operational], "%s/alarmChangedTime", ALARM_XPATH_OPER[i]);
-        if(xpath_operational[k_operational] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        STRDUP_OR_FAIL(goto failure, values_operational[k_operational], now);
+        ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "%s/alarmChangedTime", ALARM_XPATH_OPER[i]);
         k_operational++;
 
         if(alarm->state == ALARM_STATE_CLEARED) {
@@ -1387,30 +1329,14 @@ int netconf_data_update_alarm(const alarm_t *alarm, int notification_id) {
             k_operational++;
 
             // alarmClearedTime - not set until data is available
-            values_operational[k_operational] = strdup(now);
-            if(values_operational[k_operational] == 0) {
-                log_error("asprintf failed");
-                goto failure;
-            }
-            asprintf(&xpath_operational[k_operational], "%s/alarmClearedTime", ALARM_XPATH_OPER[i]);
-            if(xpath_operational[k_operational] == 0) {
-                log_error("asprintf failed");
-                goto failure;
-            }
+            STRDUP_OR_FAIL(goto failure, values_operational[k_operational], now);
+            ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "%s/alarmClearedTime", ALARM_XPATH_OPER[i]);
             k_operational++;
         }
         else {
             // alarmRaisedTime - not set until data is available
-            values_operational[k_operational] = strdup(now);
-            if(values_operational[k_operational] == 0) {
-                log_error("asprintf failed");
-                goto failure;
-            }
-            asprintf(&xpath_operational[k_operational], "%s/alarmRaisedTime", ALARM_XPATH_OPER[i]);
-            if(xpath_operational[k_operational] == 0) {
-                log_error("asprintf failed");
-                goto failure;
-            }
+            STRDUP_OR_FAIL(goto failure, values_operational[k_operational], now);
+            ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "%s/alarmRaisedTime", ALARM_XPATH_OPER[i]);
             k_operational++;
 
             // alarmClearedTime - not set until data is available
