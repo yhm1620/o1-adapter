@@ -304,10 +304,10 @@ static int ves_http_request(const char *url, const char *username, const char* p
         }
     }
     
-    log("%s-ing cURL to url=\"%s\" with body=\"%s\"... ", method, url, send_data_good);
+    printf("%s-ing cURL to url=\"%s\" with body=\"%s\"... ", method, url, send_data_good);
     res = curl_easy_perform(curl);
     if(res != CURLE_OK) {
-        log_error("curl_easy_perform() failed");
+        log_error("curl_easy_perform() failed for %s on url\"%s\": %s\nbody=\"%s\"", method, url, curl_easy_strerror(res), send_data_good);
         goto failed;
     }
 
