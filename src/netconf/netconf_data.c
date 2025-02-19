@@ -772,96 +772,36 @@ int netconf_data_update_bwp_dl(const oai_data_t *oai) {
         xpath_running[i] = 0;
     }
 
-    asprintf(&xpath_running[k_running], "%s/_3gpp-nr-nrm-bwp:BWP[id='Downlink']", GNBDU_FUNCTION_XPATH);
-    if(xpath_running[k_running] == 0) {
-        log_error("asprintf failed");
-        goto failure;
-    }
+    ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/_3gpp-nr-nrm-bwp:BWP[id='Downlink']", GNBDU_FUNCTION_XPATH);
     BWP_DOWNLINK_XPATH = xpath_running[k_running];
     k_running++;
 
-        values_running[k_running] = strdup("1");
-        if(values_running[k_running] == 0) {
-            log_error("strdup failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/priorityLabel", BWP_DOWNLINK_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        STRDUP_OR_FAIL(goto failure, values_running[k_running], "1");
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/priorityLabel", BWP_DOWNLINK_XPATH);
         k_running++;
 
-        asprintf(&values_running[k_running], "%d", oai->bwp[0].subCarrierSpacing);
-        if(values_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/subCarrierSpacing", BWP_DOWNLINK_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->bwp[0].subCarrierSpacing);
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/subCarrierSpacing", BWP_DOWNLINK_XPATH);
         k_running++;
 
-        asprintf(&values_running[k_running], "%s", "DL");
-        if(values_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/bwpContext", BWP_DOWNLINK_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%s", "DL");
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/bwpContext", BWP_DOWNLINK_XPATH);
         k_running++;
 
-        values_running[k_running] = strdup((oai->bwp[0].isInitialBwp) ? "INITIAL" : "OTHER");
-        if(values_running[k_running] == 0) {
-            log_error("strdup failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/isInitialBwp", BWP_DOWNLINK_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        STRDUP_OR_FAIL(goto failure, values_running[k_running], (oai->bwp[0].isInitialBwp) ? "INITIAL" : "OTHER");
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/isInitialBwp", BWP_DOWNLINK_XPATH);
         k_running++;
 
-        values_running[k_running] = strdup("NORMAL");
-        if(values_running[k_running] == 0) {
-            log_error("strdup failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/cyclicPrefix", BWP_DOWNLINK_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        STRDUP_OR_FAIL(goto failure, values_running[k_running], "NORMAL");
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/cyclicPrefix", BWP_DOWNLINK_XPATH);
         k_running++;
 
-        asprintf(&values_running[k_running], "%d", oai->bwp[0].startRB);
-        if(values_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/startRB", BWP_DOWNLINK_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->bwp[0].startRB);
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/startRB", BWP_DOWNLINK_XPATH);
         k_running++;
 
-        asprintf(&values_running[k_running], "%d", oai->bwp[0].numberOfRBs);
-        if(values_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/numberOfRBs", BWP_DOWNLINK_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->bwp[0].numberOfRBs);
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/numberOfRBs", BWP_DOWNLINK_XPATH);
         k_running++;
 
     for (int i = start_k_running; i < stop_k_running; i++) {
@@ -957,96 +897,36 @@ int netconf_data_update_bwp_ul(const oai_data_t *oai) {
         xpath_running[i] = 0;
     }
 
-    asprintf(&xpath_running[k_running], "%s/_3gpp-nr-nrm-bwp:BWP[id='Uplink']", GNBDU_FUNCTION_XPATH);
-    if(xpath_running[k_running] == 0) {
-        log_error("asprintf failed");
-        goto failure;
-    }
+    ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/_3gpp-nr-nrm-bwp:BWP[id='Uplink']", GNBDU_FUNCTION_XPATH);
     BWP_UPLINK_XPATH = xpath_running[k_running];
     k_running++;
 
-        values_running[k_running] = strdup("1");
-        if(values_running[k_running] == 0) {
-            log_error("strdup failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/priorityLabel", BWP_UPLINK_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        STRDUP_OR_FAIL(goto failure, values_running[k_running], "1");
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/priorityLabel", BWP_UPLINK_XPATH);
         k_running++;
 
-        asprintf(&values_running[k_running], "%d", oai->bwp[1].subCarrierSpacing);
-        if(values_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/subCarrierSpacing", BWP_UPLINK_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->bwp[1].subCarrierSpacing);
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/subCarrierSpacing", BWP_UPLINK_XPATH);
         k_running++;
 
-        asprintf(&values_running[k_running], "%s", "UL");
-        if(values_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/bwpContext", BWP_UPLINK_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%s", "UL");
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/bwpContext", BWP_UPLINK_XPATH);
         k_running++;
 
-        values_running[k_running] = strdup((oai->bwp[1].isInitialBwp) ? "INITIAL" : "OTHER");
-        if(values_running[k_running] == 0) {
-            log_error("strdup failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/isInitialBwp", BWP_UPLINK_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        STRDUP_OR_FAIL(goto failure, values_running[k_running], (oai->bwp[1].isInitialBwp) ? "INITIAL" : "OTHER");
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/isInitialBwp", BWP_UPLINK_XPATH);
         k_running++;
 
-        values_running[k_running] = strdup("NORMAL");
-        if(values_running[k_running] == 0) {
-            log_error("strdup failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/cyclicPrefix", BWP_UPLINK_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        STRDUP_OR_FAIL(goto failure, values_running[k_running], "NORMAL");
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/cyclicPrefix", BWP_UPLINK_XPATH);
         k_running++;
 
-        asprintf(&values_running[k_running], "%d", oai->bwp[1].startRB);
-        if(values_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/startRB", BWP_UPLINK_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->bwp[1].startRB);
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/startRB", BWP_UPLINK_XPATH);
         k_running++;
 
-        asprintf(&values_running[k_running], "%d", oai->bwp[1].numberOfRBs);
-        if(values_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/numberOfRBs", BWP_UPLINK_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->bwp[1].numberOfRBs);
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/numberOfRBs", BWP_UPLINK_XPATH);
         k_running++;
 
     for (int i = start_k_running; i < stop_k_running; i++) {
@@ -1142,36 +1022,16 @@ int netconf_data_update_nrcelldu(const oai_data_t *oai) {
         xpath_running[i] = 0;
     }
 
-    asprintf(&xpath_running[k_running], "%s/_3gpp-nr-nrm-nrcelldu:NRCellDU[id='ManagedElement=%s,GNBDUFunction=%d,NRCellDu=0']", GNBDU_FUNCTION_XPATH, netconf_config->info.node_id, netconf_config->info.gnb_du_id);
-    if(xpath_running[k_running] == 0) {
-        log_error("asprintf failed");
-        goto failure;
-    }
+    ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/_3gpp-nr-nrm-nrcelldu:NRCellDU[id='ManagedElement=%s,GNBDUFunction=%d,NRCellDu=0']", GNBDU_FUNCTION_XPATH, netconf_config->info.node_id, netconf_config->info.gnb_du_id);
     NRCELLDU_XPATH = xpath_running[k_running];
     k_running++;
 
-        values_running[k_running] = strdup("1");
-        if(values_running[k_running] == 0) {
-            log_error("strdup failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/priorityLabel", NRCELLDU_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        STRDUP_OR_FAIL(goto failure, values_running[k_running], "1");
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/priorityLabel", NRCELLDU_XPATH);
         k_running++;
 
-        asprintf(&values_running[k_running], "%d", netconf_config->info.cell_local_id);
-        if(values_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/cellLocalId", NRCELLDU_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", netconf_config->info.cell_local_id);
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/cellLocalId", NRCELLDU_XPATH);
         k_running++;
 
         char sdHex[9];
@@ -1185,290 +1045,102 @@ int netconf_data_update_nrcelldu(const oai_data_t *oai) {
         sdHex[3] = sdHex[2];
         sdHex[2] = ':';
 
-        asprintf(&xpath_running[k_running], "%s/attributes/pLMNInfoList[mcc='%s'][mnc='%s'][sd='%s'][sst='%d']", NRCELLDU_XPATH, oai->nrcelldu.mcc, oai->nrcelldu.mnc, sdHex, oai->nrcelldu.sst);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/pLMNInfoList[mcc='%s'][mnc='%s'][sd='%s'][sst='%d']", NRCELLDU_XPATH, oai->nrcelldu.mcc, oai->nrcelldu.mnc, sdHex, oai->nrcelldu.sst);
         k_running++;
 
-        asprintf(&xpath_running[k_running], "%s/attributes/nPNIdentityList[idx='%d']", NRCELLDU_XPATH, 0);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/nPNIdentityList[idx='%d']", NRCELLDU_XPATH, 0);
         NPNIDENTITYLIST_XPATH = xpath_running[k_running];
         k_running++;
 
-            asprintf(&xpath_running[k_running], "%s/plmnid[mcc='%s'][mnc='%s']", NPNIDENTITYLIST_XPATH, oai->nrcelldu.mcc, oai->nrcelldu.mnc);
-            if(xpath_running[k_running] == 0) {
-                log_error("asprintf failed");
-                goto failure;
-            }
+            ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/plmnid[mcc='%s'][mnc='%s']", NPNIDENTITYLIST_XPATH, oai->nrcelldu.mcc, oai->nrcelldu.mnc);
             k_running++;
 
-            values_running[k_running] = strdup("1");
-            if(values_running[k_running] == 0) {
-                log_error("strdup failed");
-                goto failure;
-            }
-            asprintf(&xpath_running[k_running], "%s/cAGIdList", NPNIDENTITYLIST_XPATH);
-            if(xpath_running[k_running] == 0) {
-                log_error("asprintf failed");
-                goto failure;
-            }
+            STRDUP_OR_FAIL(goto failure, values_running[k_running], "1");
+            ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/cAGIdList", NPNIDENTITYLIST_XPATH);
             k_running++;
 
-            values_running[k_running] = strdup("1");
-            if(values_running[k_running] == 0) {
-                log_error("strdup failed");
-                goto failure;
-            }
-            asprintf(&xpath_running[k_running], "%s/nIDList", NPNIDENTITYLIST_XPATH);
-            if(xpath_running[k_running] == 0) {
-                log_error("asprintf failed");
-                goto failure;
-            }
+            STRDUP_OR_FAIL(goto failure, values_running[k_running], "1");
+            ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/nIDList", NPNIDENTITYLIST_XPATH);
             k_running++;
 
-        asprintf(&values_running[k_running], "%d", oai->nrcelldu.nRPCI);
-        if(values_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/nRPCI", NRCELLDU_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrcelldu.nRPCI);
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/nRPCI", NRCELLDU_XPATH);
         k_running++;
 
-        asprintf(&values_running[k_running], "%d", oai->nrcelldu.arfcnDL);
-        if(values_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/arfcnDL", NRCELLDU_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrcelldu.arfcnDL);
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/arfcnDL", NRCELLDU_XPATH);
         k_running++;
 
-        asprintf(&values_running[k_running], "%d", oai->nrcelldu.arfcnUL);
-        if(values_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/arfcnUL", NRCELLDU_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrcelldu.arfcnUL);
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/arfcnUL", NRCELLDU_XPATH);
         k_running++;
 
-        asprintf(&values_running[k_running], "%d", oai->nrcelldu.bSChannelBwDL);
-        if(values_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/bSChannelBwDL", NRCELLDU_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrcelldu.bSChannelBwDL);
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/bSChannelBwDL", NRCELLDU_XPATH);
         k_running++;
 
-        asprintf(&values_running[k_running], "%d", oai->nrcelldu.bSChannelBwUL);
-        if(values_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/bSChannelBwUL", NRCELLDU_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrcelldu.bSChannelBwUL);
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/bSChannelBwUL", NRCELLDU_XPATH);
         k_running++;
 
-        asprintf(&values_running[k_running], "2023-06-06T00:00:00Z");   //checkAL
-        if(values_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/rimRSMonitoringStartTime", NRCELLDU_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "2023-06-06T00:00:00Z");   //checkAL
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/rimRSMonitoringStartTime", NRCELLDU_XPATH);
         k_running++;
 
-        asprintf(&values_running[k_running], "2023-06-06T00:00:00Z");   //checkAL
-        if(values_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/rimRSMonitoringStopTime", NRCELLDU_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "2023-06-06T00:00:00Z");   //checkAL
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/rimRSMonitoringStopTime", NRCELLDU_XPATH);
         k_running++;
 
-        asprintf(&values_running[k_running], "%d", 1);  //checkAL
-        if(values_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/rimRSMonitoringWindowDuration", NRCELLDU_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", 1);  //checkAL
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/rimRSMonitoringWindowDuration", NRCELLDU_XPATH);
         k_running++;
 
-        asprintf(&values_running[k_running], "%d", 1);  //checkAL
-        if(values_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/rimRSMonitoringWindowStartingOffset", NRCELLDU_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", 1);  //checkAL
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/rimRSMonitoringWindowStartingOffset", NRCELLDU_XPATH);
         k_running++;
 
-        asprintf(&values_running[k_running], "%d", 1);  //checkAL
-        if(values_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/rimRSMonitoringWindowPeriodicity", NRCELLDU_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", 1);  //checkAL
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/rimRSMonitoringWindowPeriodicity", NRCELLDU_XPATH);
         k_running++;
 
-        asprintf(&values_running[k_running], "%d", 1);  //checkAL
-        if(values_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/rimRSMonitoringOccasionInterval", NRCELLDU_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", 1);  //checkAL
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/rimRSMonitoringOccasionInterval", NRCELLDU_XPATH);
         k_running++;
 
-        asprintf(&values_running[k_running], "%d", 1);  //checkAL
-        if(values_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/rimRSMonitoringOccasionStartingOffset", NRCELLDU_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", 1);  //checkAL
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/rimRSMonitoringOccasionStartingOffset", NRCELLDU_XPATH);
         k_running++;
 
-        asprintf(&values_running[k_running], "%d", oai->nrcelldu.ssbFrequency);
-        if(values_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/ssbFrequency", NRCELLDU_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrcelldu.ssbFrequency);
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/ssbFrequency", NRCELLDU_XPATH);
         k_running++;
 
-        asprintf(&values_running[k_running], "%d", 5);  //checkAL
-        if(values_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/ssbPeriodicity", NRCELLDU_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", 5);  //checkAL
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/ssbPeriodicity", NRCELLDU_XPATH);
         k_running++;
 
-        asprintf(&values_running[k_running], "%d", 15);  //checkAL
-        if(values_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/ssbSubCarrierSpacing", NRCELLDU_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", 15);  //checkAL
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/ssbSubCarrierSpacing", NRCELLDU_XPATH);
         k_running++;
 
-        asprintf(&values_running[k_running], "%d", 1);  //checkAL
-        if(values_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/ssbOffset", NRCELLDU_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", 1);  //checkAL
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/ssbOffset", NRCELLDU_XPATH);
         k_running++;
 
-        asprintf(&values_running[k_running], "%d", 1);  //checkAL
-        if(values_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/ssbDuration", NRCELLDU_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", 1);  //checkAL
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/ssbDuration", NRCELLDU_XPATH);
         k_running++;
 
-        asprintf(&values_running[k_running], "Tuf=Jy,H:u=|");  //checkAL
-        if(values_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/nRSectorCarrierRef", NRCELLDU_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "Tuf=Jy,H:u=|");  //checkAL
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/nRSectorCarrierRef", NRCELLDU_XPATH);
         k_running++;
 
-        asprintf(&values_running[k_running], "Tuf=Jy,H:u=|");  //checkAL
-        if(values_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/victimSetRef", NRCELLDU_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "Tuf=Jy,H:u=|");  //checkAL
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/victimSetRef", NRCELLDU_XPATH);
         k_running++;
 
-        asprintf(&values_running[k_running], "Tuf=Jy,H:u=|");  //checkAL
-        if(values_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
-        asprintf(&xpath_running[k_running], "%s/attributes/aggressorSetRef", NRCELLDU_XPATH);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "Tuf=Jy,H:u=|");  //checkAL
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/aggressorSetRef", NRCELLDU_XPATH);
         k_running++;
     
     for (int i = start_k_running; i < stop_k_running; i++) {
