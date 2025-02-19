@@ -182,6 +182,296 @@ int netconf_data_free() {
     } \
   } while (0)
 
+static int netconf_data_update_perf_du(int *k_op) {
+    STRDUP_OR_FAIL(return 1, values_operational[*k_op], "DRB.UEThpDl");
+    ASPRINTF_OR_FAIL(return 1, &xpath_operational[*k_op], "%s/attributes/SupportedPerfMetricGroups/performanceMetrics", MANAGED_ELEMENT_XPATH_OPER);
+    (*k_op)++;
+
+    STRDUP_OR_FAIL(return 1, values_operational[*k_op], "DRB.UEThpUl");
+    ASPRINTF_OR_FAIL(return 1, &xpath_operational[*k_op], "%s/attributes/SupportedPerfMetricGroups/performanceMetrics", MANAGED_ELEMENT_XPATH_OPER);
+    (*k_op)++;
+
+    STRDUP_OR_FAIL(return 1, values_operational[*k_op], "DRB.MeanActiveUeDl");
+    ASPRINTF_OR_FAIL(return 1, &xpath_operational[*k_op], "%s/attributes/SupportedPerfMetricGroups/performanceMetrics", MANAGED_ELEMENT_XPATH_OPER);
+    (*k_op)++;
+
+    STRDUP_OR_FAIL(return 1, values_operational[*k_op], "DRB.MaxActiveUeDl");
+    ASPRINTF_OR_FAIL(return 1, &xpath_operational[*k_op], "%s/attributes/SupportedPerfMetricGroups/performanceMetrics", MANAGED_ELEMENT_XPATH_OPER);
+    (*k_op)++;
+
+    STRDUP_OR_FAIL(return 1, values_operational[*k_op], "DRB.MeanActiveUeUl");
+    ASPRINTF_OR_FAIL(return 1, &xpath_operational[*k_op], "%s/attributes/SupportedPerfMetricGroups/performanceMetrics", MANAGED_ELEMENT_XPATH_OPER);
+    (*k_op)++;
+
+    STRDUP_OR_FAIL(return 1, values_operational[*k_op], "DRB.MaxActiveUeUl");
+    ASPRINTF_OR_FAIL(return 1, &xpath_operational[*k_op], "%s/attributes/SupportedPerfMetricGroups/performanceMetrics", MANAGED_ELEMENT_XPATH_OPER);
+    (*k_op)++;
+
+    return 0;
+}
+
+static int netconf_data_update_du(int *k_run, const oai_data_t *oai) {
+    ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/_3gpp-nr-nrm-gnbdufunction:GNBDUFunction[id='ManagedElement=%s,GNBDUFunction=%d']", MANAGED_ELEMENT_XPATH, netconf_config->info.node_id, netconf_config->info.gnb_du_id);
+    GNBDU_FUNCTION_XPATH = xpath_running[*k_run];
+    (*k_run)++;
+
+        STRDUP_OR_FAIL(return 1, values_running[*k_run], "1");
+        ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/priorityLabel", GNBDU_FUNCTION_XPATH);
+        (*k_run)++;
+
+        ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", oai->device_data.gnbId);
+        ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/gNBId", GNBDU_FUNCTION_XPATH);
+        (*k_run)++;
+
+        STRDUP_OR_FAIL(return 1, values_running[*k_run], "32");
+        ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/gNBIdLength", GNBDU_FUNCTION_XPATH);
+        (*k_run)++;
+
+        ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", netconf_config->info.gnb_du_id);
+        ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/gNBDUId", GNBDU_FUNCTION_XPATH);
+        (*k_run)++;
+
+        ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%s-DU-%d", oai->device_data.gnbName, netconf_config->info.gnb_du_id);
+        ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/gNBDUName", GNBDU_FUNCTION_XPATH);
+        (*k_run)++;
+
+        ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/_3gpp-nr-nrm-bwp:BWP[id='Downlink']", GNBDU_FUNCTION_XPATH);
+        BWP_DOWNLINK_XPATH = xpath_running[*k_run];
+        (*k_run)++;
+
+            STRDUP_OR_FAIL(return 1, values_running[*k_run], "1");
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/priorityLabel", BWP_DOWNLINK_XPATH);
+            (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", oai->bwp[0].subCarrierSpacing);
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/subCarrierSpacing", BWP_DOWNLINK_XPATH);
+            (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%s", "DL");
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/bwpContext", BWP_DOWNLINK_XPATH);
+            (*k_run)++;
+
+            STRDUP_OR_FAIL(return 1, values_running[*k_run], (oai->bwp[0].isInitialBwp) ? "INITIAL" : "OTHER");
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/isInitialBwp", BWP_DOWNLINK_XPATH);
+            (*k_run)++;
+
+            STRDUP_OR_FAIL(return 1, values_running[*k_run], "NORMAL");
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/cyclicPrefix", BWP_DOWNLINK_XPATH);
+            (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", oai->bwp[0].startRB);
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/startRB", BWP_DOWNLINK_XPATH);
+            (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", oai->bwp[0].numberOfRBs);
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/numberOfRBs", BWP_DOWNLINK_XPATH);
+            (*k_run)++;
+
+        ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/_3gpp-nr-nrm-bwp:BWP[id='Uplink']", GNBDU_FUNCTION_XPATH);
+        BWP_UPLINK_XPATH = xpath_running[*k_run];
+        (*k_run)++;
+
+            STRDUP_OR_FAIL(return 1, values_running[*k_run], "1");
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/priorityLabel", BWP_UPLINK_XPATH);
+            (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", oai->bwp[1].subCarrierSpacing);
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/subCarrierSpacing", BWP_UPLINK_XPATH);
+            (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%s", "UL");
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/bwpContext", BWP_UPLINK_XPATH);
+            (*k_run)++;
+
+            STRDUP_OR_FAIL(return 1, values_running[*k_run], (oai->bwp[1].isInitialBwp) ? "INITIAL" : "OTHER");
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/isInitialBwp", BWP_UPLINK_XPATH);
+            (*k_run)++;
+
+            STRDUP_OR_FAIL(return 1, values_running[*k_run], "NORMAL");
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/cyclicPrefix", BWP_UPLINK_XPATH);
+            (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", oai->bwp[1].startRB);
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/startRB", BWP_UPLINK_XPATH);
+            (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", oai->bwp[1].numberOfRBs);
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/numberOfRBs", BWP_UPLINK_XPATH);
+            (*k_run)++;
+
+        ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/_3gpp-nr-nrm-nrcelldu:NRCellDU[id='ManagedElement=%s,GNBDUFunction=%d,NRCellDu=0']", GNBDU_FUNCTION_XPATH, netconf_config->info.node_id, netconf_config->info.gnb_du_id);
+        NRCELLDU_XPATH = xpath_running[*k_run];
+        (*k_run)++;
+
+            STRDUP_OR_FAIL(return 1, values_running[*k_run], "1");
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/priorityLabel", NRCELLDU_XPATH);
+            (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", netconf_config->info.cell_local_id);
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/cellLocalId", NRCELLDU_XPATH);
+            (*k_run)++;
+
+            char sdHex[9];
+            sprintf(sdHex, "%06x", oai->nrcelldu.sd);
+
+            sdHex[8] = 0;
+            sdHex[7] = sdHex[5];
+            sdHex[6] = sdHex[4];
+            sdHex[5] = ':';
+            sdHex[4] = sdHex[3];
+            sdHex[3] = sdHex[2];
+            sdHex[2] = ':';
+
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/pLMNInfoList[mcc='%s'][mnc='%s'][sd='%s'][sst='%d']", NRCELLDU_XPATH, oai->nrcelldu.mcc, oai->nrcelldu.mnc, sdHex, oai->nrcelldu.sst);
+            (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/nPNIdentityList[idx='%d']", NRCELLDU_XPATH, 0);
+            NPNIDENTITYLIST_XPATH = xpath_running[*k_run];
+            (*k_run)++;
+
+                ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/plmnid[mcc='%s'][mnc='%s']", NPNIDENTITYLIST_XPATH, oai->nrcelldu.mcc, oai->nrcelldu.mnc);
+                (*k_run)++;
+
+                STRDUP_OR_FAIL(return 1, values_running[*k_run], "1");
+                ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/cAGIdList", NPNIDENTITYLIST_XPATH);
+                (*k_run)++;
+
+                STRDUP_OR_FAIL(return 1, values_running[*k_run], "1");
+                ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/nIDList", NPNIDENTITYLIST_XPATH);
+                (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", oai->nrcelldu.nRPCI);
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/nRPCI", NRCELLDU_XPATH);
+            (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", oai->nrcelldu.arfcnDL);
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/arfcnDL", NRCELLDU_XPATH);
+            (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", oai->nrcelldu.arfcnUL);
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/arfcnUL", NRCELLDU_XPATH);
+            (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", oai->nrcelldu.bSChannelBwDL);
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/bSChannelBwDL", NRCELLDU_XPATH);
+            (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", oai->nrcelldu.bSChannelBwUL);
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/bSChannelBwUL", NRCELLDU_XPATH);
+            (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "2023-06-06T00:00:00Z");   //checkAL
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/rimRSMonitoringStartTime", NRCELLDU_XPATH);
+            (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "2023-06-06T00:00:00Z");   //checkAL
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/rimRSMonitoringStopTime", NRCELLDU_XPATH);
+            (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", 1);  //checkAL
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/rimRSMonitoringWindowDuration", NRCELLDU_XPATH);
+            (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", 1);  //checkAL
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/rimRSMonitoringWindowStartingOffset", NRCELLDU_XPATH);
+            (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", 1);  //checkAL
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/rimRSMonitoringWindowPeriodicity", NRCELLDU_XPATH);
+            (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", 1);  //checkAL
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/rimRSMonitoringOccasionInterval", NRCELLDU_XPATH);
+            (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", 1);  //checkAL
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/rimRSMonitoringOccasionStartingOffset", NRCELLDU_XPATH);
+            (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", oai->nrcelldu.ssbFrequency);
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/ssbFrequency", NRCELLDU_XPATH);
+            (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", oai->nrcelldu.ssbPeriodicity);
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/ssbPeriodicity", NRCELLDU_XPATH);
+            (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", oai->nrcelldu.ssbSubCarrierSpacing);
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/ssbSubCarrierSpacing", NRCELLDU_XPATH);
+            (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", oai->nrcelldu.ssbOffset);
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/ssbOffset", NRCELLDU_XPATH);
+            (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", oai->nrcelldu.ssbDuration);
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/ssbDuration", NRCELLDU_XPATH);
+            (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "Tuf=Jy,H:u=|");  //checkAL
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/nRSectorCarrierRef", NRCELLDU_XPATH);
+            (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "Tuf=Jy,H:u=|");  //checkAL
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/victimSetRef", NRCELLDU_XPATH);
+            (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "Tuf=Jy,H:u=|");  //checkAL
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/aggressorSetRef", NRCELLDU_XPATH);
+            (*k_run)++;
+
+        ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/_3gpp-nr-nrm-nrsectorcarrier:NRSectorCarrier[id='ManagedElement=%s, GNBDUFunction=%d']", GNBDU_FUNCTION_XPATH, netconf_config->info.node_id, netconf_config->info.gnb_du_id);
+        NRSECTORCARRIER_XPATH = xpath_running[*k_run];
+        (*k_run)++;
+
+            STRDUP_OR_FAIL(return 1, values_running[*k_run], "1");
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/priorityLabel", NRSECTORCARRIER_XPATH);
+            (*k_run)++;
+
+            //ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%s", oai->nrsectcarr.txDirection); //checkRS
+            values_running[*k_run] = strdup("UL");
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/txDirection", NRSECTORCARRIER_XPATH);
+            (*k_run)++;
+
+
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", oai->nrsectcarr.configuredMaxTxPower);
+            //STRDUP_OR_FAIL(return 1, values_running[*k_run], "50");
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/configuredMaxTxPower", NRSECTORCARRIER_XPATH);
+            (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", oai->nrsectcarr.configuredMaxTxEIRP);
+            //values_running[*k_run] = strdup("100");
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/configuredMaxTxEIRP", NRSECTORCARRIER_XPATH);
+            (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", oai->nrsectcarr.arfcnDL);
+            //values_running[*k_run] = strdup("104");
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/arfcnDL", NRSECTORCARRIER_XPATH);
+            (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", oai->nrsectcarr.arfcnUL);
+            //values_running[*k_run] = strdup("104");
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/arfcnUL", NRSECTORCARRIER_XPATH);
+            (*k_run)++;
+
+            //ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", oai->nrsectcarr.bSChannelBwDL); //checkRS
+            STRDUP_OR_FAIL(return 1, values_running[*k_run], "60");
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/bSChannelBwDL", NRSECTORCARRIER_XPATH);
+            (*k_run)++;
+
+            //ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", oai->nrsectcarr.bSChannelBwUL); //checkRS
+            STRDUP_OR_FAIL(return 1, values_running[*k_run], "60");
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/bSChannelBwUL", NRSECTORCARRIER_XPATH);
+            (*k_run)++;
+
+            //ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%s", oai->nrsectcarr.sectorEquipmentFunctionRef);
+            STRDUP_OR_FAIL(return 1, values_running[*k_run], "Tuf=Jy,H:u=|");
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/sectorEquipmentFunctionRef", NRSECTORCARRIER_XPATH);
+            (*k_run)++;
+
+    return 0;
+}
+
 int netconf_data_update_full(const oai_data_t *oai) {
     int rc = 0;
 
@@ -269,29 +559,10 @@ int netconf_data_update_full(const oai_data_t *oai) {
         ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "%s/attributes/SupportedPerfMetricGroups", MANAGED_ELEMENT_XPATH_OPER);
         k_operational++;
 
-            STRDUP_OR_FAIL(goto failure, values_operational[k_operational], "DRB.UEThpDl");
-            ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "%s/attributes/SupportedPerfMetricGroups/performanceMetrics", MANAGED_ELEMENT_XPATH_OPER);
-            k_operational++;
-
-            STRDUP_OR_FAIL(goto failure, values_operational[k_operational], "DRB.UEThpUl");
-            ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "%s/attributes/SupportedPerfMetricGroups/performanceMetrics", MANAGED_ELEMENT_XPATH_OPER);
-            k_operational++;
-
-            STRDUP_OR_FAIL(goto failure, values_operational[k_operational], "DRB.MeanActiveUeDl");
-            ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "%s/attributes/SupportedPerfMetricGroups/performanceMetrics", MANAGED_ELEMENT_XPATH_OPER);
-            k_operational++;
-
-            STRDUP_OR_FAIL(goto failure, values_operational[k_operational], "DRB.MaxActiveUeDl");
-            ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "%s/attributes/SupportedPerfMetricGroups/performanceMetrics", MANAGED_ELEMENT_XPATH_OPER);
-            k_operational++;
-
-            STRDUP_OR_FAIL(goto failure, values_operational[k_operational], "DRB.MeanActiveUeUl");
-            ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "%s/attributes/SupportedPerfMetricGroups/performanceMetrics", MANAGED_ELEMENT_XPATH_OPER);
-            k_operational++;
-
-            STRDUP_OR_FAIL(goto failure, values_operational[k_operational], "DRB.MaxActiveUeUl");
-            ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "%s/attributes/SupportedPerfMetricGroups/performanceMetrics", MANAGED_ELEMENT_XPATH_OPER);
-            k_operational++;
+            if (netconf_data_update_perf_du(&k_operational) != 0) {
+                log_error("netconf_data_update_perf_du() failed"); \
+                goto failure;
+            }
 
             STRDUP_OR_FAIL(goto failure, values_operational[k_operational], "900");
             ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "%s/attributes/SupportedPerfMetricGroups/granularityPeriods", MANAGED_ELEMENT_XPATH_OPER);
@@ -305,265 +576,11 @@ int netconf_data_update_full(const oai_data_t *oai) {
             ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "%s/attributes/SupportedPerfMetricGroups/reportingMethods", MANAGED_ELEMENT_XPATH_OPER);
             k_operational++;
 
-        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/_3gpp-nr-nrm-gnbdufunction:GNBDUFunction[id='ManagedElement=%s,GNBDUFunction=%d']", MANAGED_ELEMENT_XPATH, netconf_config->info.node_id, netconf_config->info.gnb_du_id);
-        GNBDU_FUNCTION_XPATH = xpath_running[k_running];
-        k_running++;
 
-            STRDUP_OR_FAIL(goto failure, values_running[k_running], "1");
-            ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/priorityLabel", GNBDU_FUNCTION_XPATH);
-            k_running++;
-
-            ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->device_data.gnbId);
-            ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/gNBId", GNBDU_FUNCTION_XPATH);
-            k_running++;
-
-            STRDUP_OR_FAIL(goto failure, values_running[k_running], "32");
-            ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/gNBIdLength", GNBDU_FUNCTION_XPATH);
-            k_running++;
-
-            ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", netconf_config->info.gnb_du_id);
-            ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/gNBDUId", GNBDU_FUNCTION_XPATH);
-            k_running++;
-
-            ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%s-DU-%d", oai->device_data.gnbName, netconf_config->info.gnb_du_id);
-            ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/gNBDUName", GNBDU_FUNCTION_XPATH);
-            k_running++;
-
-            ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/_3gpp-nr-nrm-bwp:BWP[id='Downlink']", GNBDU_FUNCTION_XPATH);
-            BWP_DOWNLINK_XPATH = xpath_running[k_running];
-            k_running++;
-
-                STRDUP_OR_FAIL(goto failure, values_running[k_running], "1");
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/priorityLabel", BWP_DOWNLINK_XPATH);
-                k_running++;
-
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->bwp[0].subCarrierSpacing);
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/subCarrierSpacing", BWP_DOWNLINK_XPATH);
-                k_running++;
-
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%s", "DL");
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/bwpContext", BWP_DOWNLINK_XPATH);
-                k_running++;
-
-                STRDUP_OR_FAIL(goto failure, values_running[k_running], (oai->bwp[0].isInitialBwp) ? "INITIAL" : "OTHER");
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/isInitialBwp", BWP_DOWNLINK_XPATH);
-                k_running++;
-
-                STRDUP_OR_FAIL(goto failure, values_running[k_running], "NORMAL");
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/cyclicPrefix", BWP_DOWNLINK_XPATH);
-                k_running++;
-
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->bwp[0].startRB);
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/startRB", BWP_DOWNLINK_XPATH);
-                k_running++;
-
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->bwp[0].numberOfRBs);
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/numberOfRBs", BWP_DOWNLINK_XPATH);
-                k_running++;
-
-            ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/_3gpp-nr-nrm-bwp:BWP[id='Uplink']", GNBDU_FUNCTION_XPATH);
-            BWP_UPLINK_XPATH = xpath_running[k_running];
-            k_running++;
-
-                STRDUP_OR_FAIL(goto failure, values_running[k_running], "1");
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/priorityLabel", BWP_UPLINK_XPATH);
-                k_running++;
-
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->bwp[1].subCarrierSpacing);
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/subCarrierSpacing", BWP_UPLINK_XPATH);
-                k_running++;
-
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%s", "UL");
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/bwpContext", BWP_UPLINK_XPATH);
-                k_running++;
-
-                STRDUP_OR_FAIL(goto failure, values_running[k_running], (oai->bwp[1].isInitialBwp) ? "INITIAL" : "OTHER");
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/isInitialBwp", BWP_UPLINK_XPATH);
-                k_running++;
-
-                STRDUP_OR_FAIL(goto failure, values_running[k_running], "NORMAL");
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/cyclicPrefix", BWP_UPLINK_XPATH);
-                k_running++;
-
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->bwp[1].startRB);
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/startRB", BWP_UPLINK_XPATH);
-                k_running++;
-
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->bwp[1].numberOfRBs);
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/numberOfRBs", BWP_UPLINK_XPATH);
-                k_running++;
-
-            ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/_3gpp-nr-nrm-nrcelldu:NRCellDU[id='ManagedElement=%s,GNBDUFunction=%d,NRCellDu=0']", GNBDU_FUNCTION_XPATH, netconf_config->info.node_id, netconf_config->info.gnb_du_id);
-            NRCELLDU_XPATH = xpath_running[k_running];
-            k_running++;
-
-                STRDUP_OR_FAIL(goto failure, values_running[k_running], "1");
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/priorityLabel", NRCELLDU_XPATH);
-                k_running++;
-
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", netconf_config->info.cell_local_id);
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/cellLocalId", NRCELLDU_XPATH);
-                k_running++;
-
-                char sdHex[9];
-                sprintf(sdHex, "%06x", oai->nrcelldu.sd);
-
-                sdHex[8] = 0;
-                sdHex[7] = sdHex[5];
-                sdHex[6] = sdHex[4];
-                sdHex[5] = ':';
-                sdHex[4] = sdHex[3];
-                sdHex[3] = sdHex[2];
-                sdHex[2] = ':';
-
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/pLMNInfoList[mcc='%s'][mnc='%s'][sd='%s'][sst='%d']", NRCELLDU_XPATH, oai->nrcelldu.mcc, oai->nrcelldu.mnc, sdHex, oai->nrcelldu.sst);
-                k_running++;
-
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/nPNIdentityList[idx='%d']", NRCELLDU_XPATH, 0);
-                NPNIDENTITYLIST_XPATH = xpath_running[k_running];
-                k_running++;
-
-                    ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/plmnid[mcc='%s'][mnc='%s']", NPNIDENTITYLIST_XPATH, oai->nrcelldu.mcc, oai->nrcelldu.mnc);
-                    k_running++;
-
-                    STRDUP_OR_FAIL(goto failure, values_running[k_running], "1");
-                    ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/cAGIdList", NPNIDENTITYLIST_XPATH);
-                    k_running++;
-
-                    STRDUP_OR_FAIL(goto failure, values_running[k_running], "1");
-                    ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/nIDList", NPNIDENTITYLIST_XPATH);
-                    k_running++;
-
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrcelldu.nRPCI);
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/nRPCI", NRCELLDU_XPATH);
-                k_running++;
-
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrcelldu.arfcnDL);
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/arfcnDL", NRCELLDU_XPATH);
-                k_running++;
-
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrcelldu.arfcnUL);
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/arfcnUL", NRCELLDU_XPATH);
-                k_running++;
-
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrcelldu.bSChannelBwDL);
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/bSChannelBwDL", NRCELLDU_XPATH);
-                k_running++;
-
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrcelldu.bSChannelBwUL);
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/bSChannelBwUL", NRCELLDU_XPATH);
-                k_running++;
-
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "2023-06-06T00:00:00Z");   //checkAL
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/rimRSMonitoringStartTime", NRCELLDU_XPATH);
-                k_running++;
-
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "2023-06-06T00:00:00Z");   //checkAL
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/rimRSMonitoringStopTime", NRCELLDU_XPATH);
-                k_running++;
-
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", 1);  //checkAL
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/rimRSMonitoringWindowDuration", NRCELLDU_XPATH);
-                k_running++;
-
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", 1);  //checkAL
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/rimRSMonitoringWindowStartingOffset", NRCELLDU_XPATH);
-                k_running++;
-
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", 1);  //checkAL
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/rimRSMonitoringWindowPeriodicity", NRCELLDU_XPATH);
-                k_running++;
-
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", 1);  //checkAL
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/rimRSMonitoringOccasionInterval", NRCELLDU_XPATH);
-                k_running++;
-
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", 1);  //checkAL
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/rimRSMonitoringOccasionStartingOffset", NRCELLDU_XPATH);
-                k_running++;
-
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrcelldu.ssbFrequency);
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/ssbFrequency", NRCELLDU_XPATH);
-                k_running++;
-
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrcelldu.ssbPeriodicity);
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/ssbPeriodicity", NRCELLDU_XPATH);
-                k_running++;
-
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrcelldu.ssbSubCarrierSpacing);
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/ssbSubCarrierSpacing", NRCELLDU_XPATH);
-                k_running++;
-
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrcelldu.ssbOffset);
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/ssbOffset", NRCELLDU_XPATH);
-                k_running++;
-
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrcelldu.ssbDuration);
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/ssbDuration", NRCELLDU_XPATH);
-                k_running++;
-
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "Tuf=Jy,H:u=|");  //checkAL
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/nRSectorCarrierRef", NRCELLDU_XPATH);
-                k_running++;
-
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "Tuf=Jy,H:u=|");  //checkAL
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/victimSetRef", NRCELLDU_XPATH);
-                k_running++;
-
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "Tuf=Jy,H:u=|");  //checkAL
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/aggressorSetRef", NRCELLDU_XPATH);
-                k_running++;
-
-            ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/_3gpp-nr-nrm-nrsectorcarrier:NRSectorCarrier[id='ManagedElement=%s, GNBDUFunction=%d']", GNBDU_FUNCTION_XPATH, netconf_config->info.node_id, netconf_config->info.gnb_du_id);
-            NRSECTORCARRIER_XPATH = xpath_running[k_running];
-            k_running++;
-
-                STRDUP_OR_FAIL(goto failure, values_running[k_running], "1");
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/priorityLabel", NRSECTORCARRIER_XPATH);
-                k_running++;
-
-                //ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%s", oai->nrsectcarr.txDirection); //checkRS
-                values_running[k_running] = strdup("UL");
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/txDirection", NRSECTORCARRIER_XPATH);
-                k_running++;
-
-
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrsectcarr.configuredMaxTxPower);
-                //STRDUP_OR_FAIL(goto failure, values_running[k_running], "50");
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/configuredMaxTxPower", NRSECTORCARRIER_XPATH);
-                k_running++;
-
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrsectcarr.configuredMaxTxEIRP);
-                //values_running[k_running] = strdup("100");
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/configuredMaxTxEIRP", NRSECTORCARRIER_XPATH);
-                k_running++;
-
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrsectcarr.arfcnDL);
-                //values_running[k_running] = strdup("104");
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/arfcnDL", NRSECTORCARRIER_XPATH);
-                k_running++;
-
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrsectcarr.arfcnUL);
-                //values_running[k_running] = strdup("104");
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/arfcnUL", NRSECTORCARRIER_XPATH);
-                k_running++;
-
-                //ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrsectcarr.bSChannelBwDL); //checkRS
-                STRDUP_OR_FAIL(goto failure, values_running[k_running], "60");
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/bSChannelBwDL", NRSECTORCARRIER_XPATH);
-                k_running++;
-
-                //ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrsectcarr.bSChannelBwUL); //checkRS
-                STRDUP_OR_FAIL(goto failure, values_running[k_running], "60");
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/bSChannelBwUL", NRSECTORCARRIER_XPATH);
-                k_running++;
-
-                //ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%s", oai->nrsectcarr.sectorEquipmentFunctionRef);
-                STRDUP_OR_FAIL(goto failure, values_running[k_running], "Tuf=Jy,H:u=|");
-                ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/sectorEquipmentFunctionRef", NRSECTORCARRIER_XPATH);
-                k_running++;
-
-
+        if (netconf_data_update_du(&k_running, oai) != 0) {
+          log_error("netconf_data_update_du() failed");
+          goto failure;
+        }
 
 
         ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/_3gpp-common-managed-element:AlarmList[id='ManagedElement=%s,AlarmList=1']", MANAGED_ELEMENT_XPATH, netconf_config->info.node_id);
