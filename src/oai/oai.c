@@ -50,7 +50,6 @@ int oai_init() {
 
     current_data.nrcellcu.mcc = strdup("");
     current_data.nrcellcu.mnc = strdup("");
-    current_data.device_data.vendor = strdup("");
 
     return 0;
 }
@@ -67,7 +66,6 @@ int oai_free() {
 
     free(current_data.nrcellcu.mcc);
     free(current_data.nrcellcu.mnc);
-    free(current_data.device_data.vendor);
 
     memset(&current_data, 0, sizeof(oai_data_t));
     return 0;

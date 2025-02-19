@@ -511,7 +511,7 @@ static int netconf_data_update_cucp(int *k_run, const oai_data_t *oai) {
         ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/qceIdMappingInfoList[idx='%d']", GNBCUCP_FUNCTION_XPATH, 0);
         (*k_run)++;
 
-        ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/qceIdMappingInfoList[idx='%d']/pLMNTarget[mcc='%s'][mnc='%s']", GNBCUCP_FUNCTION_XPATH, 0,oai->nrcellcu.mcc, oai->nrcellcu.mnc);
+        ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/qceIdMappingInfoList[idx='%d']/pLMNTarget[mcc='%s'][mnc='%s']", GNBCUCP_FUNCTION_XPATH, 0, oai->nrcellcu.mcc, oai->nrcellcu.mnc);
         (*k_run)++;
 
         ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/_3gpp-nr-nrm-nrcellcu:NRCellCU[id='ManagedElement=%s,NRCellCu=%d']", GNBCUCP_FUNCTION_XPATH, netconf_config->info.node_id, netconf_config->info.gnb_cu_id);

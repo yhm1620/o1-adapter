@@ -67,6 +67,46 @@ oai_data_t *oai_data_parse_json(const char *json, node_type_t nt) {
         goto failed;
     }
 
+    cJSON *device = cJSON_GetObjectItem(o1, "device");
+    if(device == 0) {
+        log_error("not found: device");
+        goto failed;
+    }
+    
+    object = cJSON_GetObjectItem(device, "gnbId");
+    if(object == 0) {
+        log_error("not found: gnbId");
+        goto failed;
+    }
+    if(!cJSON_IsNumber(object)) {
+        log_error("failed type: gnbId");
+        goto failed;
+    }
+    data->device_data.gnbId = object->valueint;
+
+    object = cJSON_GetObjectItem(device, "gnbName");
+    if(object == 0) {
+        log_error("not found: gnbName");
+        goto failed;
+    }
+    if(!cJSON_IsString(object)) {
+        log_error("failed type: gnbName");
+        goto failed;
+    }
+    data->device_data.gnbName = strdup(object->valuestring);
+
+    object = cJSON_GetObjectItem(device, "vendor");
+    if(object == 0) {
+        log_error("not found: vendor");
+        goto failed;
+    }
+    if(!cJSON_IsString(object)) {
+        log_error("failed type: vendor");
+        goto failed;
+    }
+    data->device_data.vendor = strdup(object->valuestring);
+
+
     if (NODE_HAS_DU(nt)) { //TODO
     cJSON *bwp = cJSON_GetObjectItem(o1, "BWP");
     if(bwp == 0) {
@@ -368,46 +408,6 @@ oai_data_t *oai_data_parse_json(const char *json, node_type_t nt) {
     JSON_GET_NUMBER(nrcelldu, "nrcelldu3gpp:ssbOffset", data->nrcelldu.ssbOffset);
     JSON_GET_NUMBER(nrcelldu, "nrcelldu3gpp:ssbDuration", data->nrcelldu.ssbDuration);
 
-    cJSON *device = cJSON_GetObjectItem(o1, "device");
-    if(device == 0) {
-        log_error("not found: device");
-        goto failed;
-    }
-    
-    object = cJSON_GetObjectItem(device, "gnbId");
-    if(object == 0) {
-        log_error("not found: gnbId");
-        goto failed;
-    }
-    if(!cJSON_IsNumber(object)) {
-        log_error("failed type: gnbId");
-        goto failed;
-    }
-    data->device_data.gnbId = object->valueint;
-
-    object = cJSON_GetObjectItem(device, "gnbName");
-    if(object == 0) {
-        log_error("not found: gnbName");
-        goto failed;
-    }
-    if(!cJSON_IsString(object)) {
-        log_error("failed type: gnbName");
-        goto failed;
-    }
-    data->device_data.gnbName = strdup(object->valuestring);
-
-    object = cJSON_GetObjectItem(device, "vendor");
-    if(object == 0) {
-        log_error("not found: vendor");
-        goto failed;
-    }
-    if(!cJSON_IsString(object)) {
-        log_error("failed type: vendor");
-        goto failed;
-    }
-    data->device_data.vendor = strdup(object->valuestring);
-
-
     cJSON *additional = cJSON_GetObjectItem(cjson, "O1-Operational");
     if(additional == 0) {
         log_error("not found: O1-Operational");
@@ -566,13 +566,13 @@ oai_data_t *oai_data_parse_json(const char *json, node_type_t nt) {
 +      }
 +      data->device_data.gNBId = object->valueint;
 +
-+      object = cJSON_GetObjectItem(device, "gnbCuName");
++      object = cJSON_GetObjectItem(device, "normal gnb name");
 +      if(object == 0) {
-+          log_error("not found: gnbCuName");
++          log_error("not found: normal gnb name");
 +          goto failed;
 +      }
 +      if(!cJSON_IsString(object)) {
-+          log_error("failed type: gnbCuName");
++          log_error("failed type: normal gnb name");
 +          goto failed;
 +      }
 +      data->device_data.gnbCuName = strdup(object->valuestring);
