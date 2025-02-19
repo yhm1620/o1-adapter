@@ -114,7 +114,8 @@ typedef struct oai_data {
     oai_nrcelldu_data_t nrcelldu;
     oai_device_data_t device_data;
     oai_additional_data_t additional_data;
-    oai_nrcellcu_data_t nrcellcu;
+    int num_nrcellcu;
+    oai_nrcellcu_data_t *nrcellcu;
     oai_nrsectcarr_data_t nrsectcarr;
     oai_nrfreqrel_data_t nrfreqrel;
 } oai_data_t;
