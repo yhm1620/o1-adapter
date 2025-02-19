@@ -39,7 +39,8 @@ o1_stats_template = """{
     }],
     "device": {
       "gnbId": @current_gnbid@,
-      "gnbName": "CU-Eurecom-5GNRBox"
+      "gnbName": "CU-Eurecom-5GNRBox",
+      "vendor": "OpenAirInterface Software Alliance"
     }
   }
 }
