@@ -135,6 +135,10 @@ int oai_data_feed(const oai_data_t *data) {
         strcmp(data->nrcelldu.mnc, current_data.nrcelldu.mnc) ||
         (data->nrcelldu.sd != current_data.nrcelldu.sd) ||
         (data->nrcelldu.sst != current_data.nrcelldu.sst)
+        || (data->nrcelldu.ssbSubCarrierSpacing != current_data.nrcelldu.ssbSubCarrierSpacing)
+        || (data->nrcelldu.ssbPeriodicity != current_data.nrcelldu.ssbPeriodicity)
+        || (data->nrcelldu.ssbOffset != current_data.nrcelldu.ssbOffset)
+        || (data->nrcelldu.ssbDuration != current_data.nrcelldu.ssbDuration)
     ) {
         //nrcelldu changed
 
@@ -153,6 +157,10 @@ int oai_data_feed(const oai_data_t *data) {
         current_data.nrcelldu.mnc = strdup(data->nrcelldu.mnc);
         current_data.nrcelldu.sd = data->nrcelldu.sd;
         current_data.nrcelldu.sst = data->nrcelldu.sst;
+        current_data.nrcelldu.ssbSubCarrierSpacing = data->nrcelldu.ssbSubCarrierSpacing;
+        current_data.nrcelldu.ssbPeriodicity = data->nrcelldu.ssbPeriodicity;
+        current_data.nrcelldu.ssbOffset = data->nrcelldu.ssbOffset;
+        current_data.nrcelldu.ssbDuration = data->nrcelldu.ssbDuration;
     }
 
 

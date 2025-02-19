@@ -28,6 +28,20 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#define JSON_GET_NUMBER(OBJ, PATH, VAR) \
+  do { \
+    cJSON *object = cJSON_GetObjectItem(OBJ, PATH); \
+    if (object == 0) { \
+      log_error("not found: " PATH); \
+      goto failed; \
+    } \
+    if (!cJSON_IsNumber(object)) { \
+        log_error("failed type: " PATH); \
+        goto failed; \
+    } \
+    VAR = object->valueint; \
+  } while (0)
+
 oai_data_t *oai_data_parse_json(const char *json) {
     cJSON *cjson = 0;
 
@@ -348,6 +362,10 @@ oai_data_t *oai_data_parse_json(const char *json) {
     }
     data->nrcelldu.sst = object->valueint;
 
+    JSON_GET_NUMBER(nrcelldu, "nrcelldu3gpp:ssbSubCarrierSpacing", data->nrcelldu.ssbSubCarrierSpacing);
+    JSON_GET_NUMBER(nrcelldu, "nrcelldu3gpp:ssbPeriodicity", data->nrcelldu.ssbPeriodicity);
+    JSON_GET_NUMBER(nrcelldu, "nrcelldu3gpp:ssbOffset", data->nrcelldu.ssbOffset);
+    JSON_GET_NUMBER(nrcelldu, "nrcelldu3gpp:ssbDuration", data->nrcelldu.ssbDuration);
 
     cJSON *device = cJSON_GetObjectItem(o1, "device");
     if(device == 0) {
@@ -522,6 +540,10 @@ void oai_data_print(const oai_data_t *data) {
     log("NRCELLDU.bSChannelBwUL: %d\n", data->nrcelldu.bSChannelBwUL);
     log("NRCELLDU.nRPCI: %d\n", data->nrcelldu.nRPCI);
     log("NRCELLDU.nRTAC: %d\n", data->nrcelldu.nRTAC);
+    log("NRCELLDU.ssbSubCarrierSpacing: %d\n", data->nrcelldu.ssbSubCarrierSpacing);
+    log("NRCELLDU.ssbPeriodicity: %d\n", data->nrcelldu.ssbPeriodicity);
+    log("NRCELLDU.ssbOffset: %d\n", data->nrcelldu.ssbOffset);
+    log("NRCELLDU.ssbDuration: %d\n", data->nrcelldu.ssbDuration);
     log("\n");
     log("NRCELLDU.mcc: %s\n", data->nrcelldu.mcc);
     log("NRCELLDU.mnc: %s\n", data->nrcelldu.mnc);
