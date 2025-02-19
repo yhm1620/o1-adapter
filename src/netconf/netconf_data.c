@@ -549,17 +549,17 @@ int netconf_data_update_full(const oai_data_t *oai) {
                 k_running++;
 
                 //ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrsectcarr.bSChannelBwDL); //checkRS
-                values_running[k_running] = strdup("60");
+                STRDUP_OR_FAIL(goto failure, values_running[k_running], "60");
                 ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/bSChannelBwDL", NRSECTORCARRIER_XPATH);
                 k_running++;
 
                 //ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrsectcarr.bSChannelBwUL); //checkRS
-                values_running[k_running] = strdup("60");
+                STRDUP_OR_FAIL(goto failure, values_running[k_running], "60");
                 ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/bSChannelBwUL", NRSECTORCARRIER_XPATH);
                 k_running++;
 
                 //ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%s", oai->nrsectcarr.sectorEquipmentFunctionRef);
-                values_running[k_running] = strdup("Tuf=Jy,H:u=|");
+                STRDUP_OR_FAIL(goto failure, values_running[k_running], "Tuf=Jy,H:u=|");
                 ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/sectorEquipmentFunctionRef", NRSECTORCARRIER_XPATH);
                 k_running++;
 
