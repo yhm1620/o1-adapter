@@ -251,7 +251,7 @@ void alarms_loop() {
 
     alarm_t **alarm = (alarm_t **)alarms;
     while(*alarm) {
-        if ((*alarm)->object_instance) {
+        if (!(*alarm)->object_instance) {
             // no object instance => not announced => skip it
             alarm++;
             continue;
