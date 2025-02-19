@@ -28,16 +28,16 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#define JSON_GET_NUMBER(OBJ, PATH, VAR) \
+#define JSON_GET_NUMBER(ACTION, OBJ, PATH, VAR) \
   do { \
     cJSON *object = cJSON_GetObjectItem(OBJ, PATH); \
     if (object == 0) { \
       log_error("not found: " PATH); \
-      goto failed; \
+      ACTION; \
     } \
     if (!cJSON_IsNumber(object)) { \
         log_error("failed type: " PATH); \
-        goto failed; \
+        ACTION; \
     } \
     VAR = object->valueint; \
   } while (0)
@@ -403,10 +403,10 @@ oai_data_t *oai_data_parse_json(const char *json, node_type_t nt) {
     }
     data->nrcelldu.sst = object->valueint;
 
-    JSON_GET_NUMBER(nrcelldu, "nrcelldu3gpp:ssbSubCarrierSpacing", data->nrcelldu.ssbSubCarrierSpacing);
-    JSON_GET_NUMBER(nrcelldu, "nrcelldu3gpp:ssbPeriodicity", data->nrcelldu.ssbPeriodicity);
-    JSON_GET_NUMBER(nrcelldu, "nrcelldu3gpp:ssbOffset", data->nrcelldu.ssbOffset);
-    JSON_GET_NUMBER(nrcelldu, "nrcelldu3gpp:ssbDuration", data->nrcelldu.ssbDuration);
+    JSON_GET_NUMBER(goto failed, nrcelldu, "nrcelldu3gpp:ssbSubCarrierSpacing", data->nrcelldu.ssbSubCarrierSpacing);
+    JSON_GET_NUMBER(goto failed, nrcelldu, "nrcelldu3gpp:ssbPeriodicity", data->nrcelldu.ssbPeriodicity);
+    JSON_GET_NUMBER(goto failed, nrcelldu, "nrcelldu3gpp:ssbOffset", data->nrcelldu.ssbOffset);
+    JSON_GET_NUMBER(goto failed, nrcelldu, "nrcelldu3gpp:ssbDuration", data->nrcelldu.ssbDuration);
 
     cJSON *additional = cJSON_GetObjectItem(cjson, "O1-Operational");
     if(additional == 0) {
