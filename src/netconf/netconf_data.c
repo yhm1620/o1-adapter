@@ -732,6 +732,13 @@ int netconf_data_update_full(const oai_data_t *oai, node_type_t nt) {
         const alarm_t **alarm = netconf_alarms;
         int i = 0;
         while(*alarm) {
+            if (!(*alarm)->object_instance) {
+                // the alarm has no object instance (likely not the right alarm
+                // for the current node type), so skip it
+                i++;
+                alarm++;
+                continue;
+            }
             ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/alarmRecords[alarmId='%s-%s']", ALARMLIST_XPATH, (*alarm)->object_instance, (*alarm)->alarm);
             ALARM_XPATH[i] = xpath_running[k_running];
             k_running++;
