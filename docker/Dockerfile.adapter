@@ -141,5 +141,7 @@ COPY ./docker/config/pmData-measData.xml /adapter/config/pmData-measData.xml
 
 COPY ./docker/scripts/adapter_entrypoint.sh /adapter
 
+#RUN apt-get update && apt-get install --yes gdb
+
 WORKDIR /adapter
 ENTRYPOINT [ "/adapter/adapter_entrypoint.sh" ]

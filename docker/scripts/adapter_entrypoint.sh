@@ -35,4 +35,6 @@ netopeer2-server -v3 -t 60
 echo "=================================="
 echo "== Starting adapter"
 cd /adapter
+#gdb -ex run -ex bt --args ./gnb-adapter $@ --cu-cp
+#./gnb-adapter $@ --cu-cp
 ./gnb-adapter $@
