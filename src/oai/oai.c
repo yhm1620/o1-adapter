@@ -179,8 +179,46 @@ int oai_data_feed(const oai_data_t *data, node_type_t nt) {
     }
 
     if (NODE_HAS_CUCP(nt)) {
-        assert(0);
-        // TODO check cellLocalId etc in current_data.nrcellcu
+        bool needs_update = current_data.num_nrcellcu != data->num_nrcellcu;
+        if (!needs_update) {
+            // if no update, check individual fields, otherwise surely needs update
+            for (int i = 0; i < current_data.num_nrcellcu; ++i) {
+                oai_nrcellcu_data_t *c = &current_data.nrcellcu[i], *n = &data->nrcellcu[i];
+                needs_update = (c->cellLocalId != n->cellLocalId)
+                    || (strcmp(c->mcc, n->mcc) != 0)
+                    || (strcmp(c->mnc, n->mnc) != 0)
+                    || (c->sst != n->sst)
+                    || (c->sd != n->sd);
+                if (needs_update)
+                    break;
+            }
+        }
+        if (needs_update) {
+            // Problem: updating the nrcellcu list might include a change in
+            // the list length. This becomes a problem if we attempted to only
+            // update the part of the list as is done in e.g.
+            // netconf_data_update_nrcelldu(): it uses internally arrays and
+            // just overwrites some pointers. But since the length changes, we
+            // would need to take extra care... Since this might be buggy, just
+            // update ALL for the moment.
+            update_type |= UPDATE_FULL;
+
+            for (int i = 0; i < current_data.num_nrcellcu; ++i) {
+                free(current_data.nrcellcu[i].mcc);
+                free(current_data.nrcellcu[i].mnc);
+            }
+            free(current_data.nrcellcu);
+
+            current_data.num_nrcellcu = data->num_nrcellcu;
+            current_data.nrcellcu = calloc(current_data.num_nrcellcu, sizeof(*current_data.nrcellcu));
+            for (int i = 0; i < current_data.num_nrcellcu; ++i) {
+                current_data.nrcellcu[i].cellLocalId = data->nrcellcu[i].cellLocalId;
+                current_data.nrcellcu[i].mcc = strdup(data->nrcellcu[i].mcc);
+                current_data.nrcellcu[i].mnc = strdup(data->nrcellcu[i].mnc);
+                current_data.nrcellcu[i].sst = data->nrcellcu[i].sst;
+                current_data.nrcellcu[i].sd = data->nrcellcu[i].sd;
+            }
+        }
     }
 
     int rc;
@@ -214,6 +252,12 @@ int oai_data_feed(const oai_data_t *data, node_type_t nt) {
                 log_error("netconf_data_update_nrcelldu failed");
                 goto failure;
             }
+        }
+
+        if (NODE_HAS_CUCP(nt) && (update_type & UPDATE_NRCELLCU)) {
+            /* does not exist, handled by UPDATE_FULL for the moment; see in
+             * the block for checking the necessity for update for more info */
+            //rc = netconf_data_update_nrcellcu(data);
         }
     }
 
