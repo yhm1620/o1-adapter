@@ -57,7 +57,6 @@ typedef struct oai_config_data {
     char *gnbName;
     char *vendor;
     int gnb_cu_Id;
-    char *gnbCuName;
 } oai_device_data_t;
 
 typedef struct oai_bwp_data {
