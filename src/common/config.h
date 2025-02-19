@@ -24,6 +24,7 @@
 #pragma once
 
 #include <stdbool.h>
+#include "node_type.h"
 
 extern int log_level;
 
@@ -78,6 +79,7 @@ typedef struct config {
 
     struct {
         int gnb_du_id;
+        int gnb_cu_id;
         int cell_local_id;
         char *node_id;
         char *location_name;
@@ -89,7 +91,7 @@ typedef struct config {
 
 } config_t;
 
-int config_init(const char *filename);
+int config_init(const char *filename, node_type_t nt);
 config_t *config_get();
 void config_free();
 

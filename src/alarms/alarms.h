@@ -68,6 +68,7 @@ typedef struct alarm {
 } alarm_t;
 
 typedef struct alarms_data {
+    int num_du;
     int load;
 } alarms_data_t;
 

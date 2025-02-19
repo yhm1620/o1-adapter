@@ -42,7 +42,7 @@
     VAR = object->valueint; \
   } while (0)
 
-oai_data_t *oai_data_parse_json(const char *json) {
+oai_data_t *oai_data_parse_json(const char *json, node_type_t nt) {
     cJSON *cjson = 0;
 
     oai_data_t *data = (oai_data_t *)malloc(sizeof(oai_data_t));
@@ -67,6 +67,7 @@ oai_data_t *oai_data_parse_json(const char *json) {
         goto failed;
     }
 
+    if (NODE_HAS_DU(nt)) { //TODO
     cJSON *bwp = cJSON_GetObjectItem(o1, "BWP");
     if(bwp == 0) {
         log_error("not found: BWP");
@@ -510,6 +511,113 @@ oai_data_t *oai_data_parse_json(const char *json) {
         }
         data->additional_data.ues_thp[i].ul = objectItem->valueint;
     }
+    }
+
+    if (NODE_HAS_CUCP(nt)) {
+      /*
+      cJSON *nrcellcu = cJSON_GetObjectItem(o1, "NRCELLCU");
++      object = cJSON_GetObjectItem(nrcellcu, "nrcellcu3gpp:cellLocalId");
++      if(object == 0) {
++          log_error("not found: nrcellcu3gpp:cellLocalId");
++          goto failed;
++      }
++      if(!cJSON_IsNumber(object)) {
++          log_error("failed type: nrcellcu3gpp:cellLocalId");
++          goto failed;
++      }
++      data->nrcellcu.cellLocalId= object->valueint;
++
++      object = cJSON_GetObjectItem(nrcellcu, "nrcellcu3gpp:mcc");
++      if(object == 0) {
++          log_error("not found: mcc");
++          goto failed;
++      }
++      if(!cJSON_IsString(object)) {
++          log_error("failed type: mcc");
++          goto failed;
++      }
++      data->nrcellcu.mcc = strdup(object->valuestring);
++
++      object = cJSON_GetObjectItem(nrcellcu, "nrcellcu3gpp:mnc");
++      if(object == 0) {
++          log_error("not found: mnc");
++          goto failed;
++      }
++      if(!cJSON_IsString(object)) {
++          log_error("failed type: mnc");
++          goto failed;
++      }
++      data->nrcellcu.mnc = strdup(object->valuestring);
++
++      cJSON *device = cJSON_GetObjectItem(o1, "device");
++      if(device == 0) {
++          log_error("not found: device");
++          goto failed;
++      }
++      
++      object = cJSON_GetObjectItem(device, "gNBId");
++      if(object == 0) {
++          log_error("not found: gNBId");
++          goto failed;
++      }
++      if(!cJSON_IsNumber(object)) {
++          log_error("failed type: gNBId");
++          goto failed;
++      }
++      data->device_data.gNBId = object->valueint;
++
++      object = cJSON_GetObjectItem(device, "gnbCuName");
++      if(object == 0) {
++          log_error("not found: gnbCuName");
++          goto failed;
++      }
++      if(!cJSON_IsString(object)) {
++          log_error("failed type: gnbCuName");
++          goto failed;
++      }
++      data->device_data.gnbCuName = strdup(object->valuestring);
++      
++      cJSON *additional = cJSON_GetObjectItem(cjson, "O1-Operational");
++      if(additional == 0) {
++          log_error("not found: O1-Operational");
++          goto failed;
++      }
++
++      object = cJSON_GetObjectItem(additional, "num_dus");
++      if(object == 0) {
++          log_error("not found: num_dus");
++          goto failed;
++      }
++      if(!cJSON_IsNumber(object)) {
++          log_error("failed type: num_dus");
++          goto failed;
++      }
++      data->additional_data.num_dus = object->valueint;
++
++      object = cJSON_GetObjectItem(additional, "num_cuups");
++      if(object == 0) {
++          log_error("not found: num_cuups");
++          goto failed;
++      }
++      if(!cJSON_IsNumber(object)) {
++          log_error("failed type: num_cuups");
++          goto failed;
++      }
++      data->additional_data.num_cuups = object->valueint;
++
++      object = cJSON_GetObjectItem(additional, "vendor");
++      if(object == 0) {
++          log_error("not found: vendor");
++          goto failed;
++      }
++      if(!cJSON_IsString(object)) {
++          log_error("failed type: vendor");
++          goto failed;
++      }
++      data->device_data.vendor = strdup(object->valuestring);
+*/
+       abort();
+    }
 
     cJSON_Delete(cjson);
     return data;
@@ -552,6 +660,8 @@ void oai_data_print(const oai_data_t *data) {
     log("\n");
     log("DEVICE.gnbId: %d\n", data->device_data.gnbId);
     log("DEVICE.gnbName: %s\n", data->device_data.gnbName);
+    log("NRCELLCU.cellLocalId: %d\n", data->nrcellcu.cellLocalId);
+    log("DEVICE.gnbCUName: %s\n", data->device_data.gnbCuName);
     log("DEVICE.vendor: %s\n", data->device_data.vendor);
 
     log("\n");
@@ -593,6 +703,11 @@ void oai_data_free(oai_data_t *data) {
 
     free(data->additional_data.ues_thp);
     data->additional_data.ues_thp = 0;
+
+    free(data->nrcellcu.mcc);
+    data->nrcellcu.mcc = 0;
+    free(data->nrcellcu.mnc);
+    data->nrcellcu.mnc = 0;
 
     free(data);
 }

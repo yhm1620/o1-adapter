@@ -52,6 +52,9 @@ static const char **ALARM_XPATH_OPER = 0;
 
 static const char *NRSECTORCARRIER_XPATH = 0;
 
+static const char *NRCELLCU_XPATH = 0;
+static const char *NRFREQRELATION_XPATH=0;
+static const char *GNBCUCP_FUNCTION_XPATH = 0;
 
 static const config_t *netconf_config = 0;
 static const alarm_t **netconf_alarms = 0;
@@ -82,6 +85,11 @@ int netconf_data_init(const config_t *config) {
     ALARM_XPATH_OPER = 0;
 
     NRSECTORCARRIER_XPATH = 0;
+
+    NRCELLCU_XPATH = 0;
+    NRFREQRELATION_XPATH = 0;
+    GNBCUCP_FUNCTION_XPATH = 0;
+
     return 0;
 
 failure:
@@ -157,6 +165,9 @@ int netconf_data_free() {
     
     NRSECTORCARRIER_XPATH = 0;
  
+    NRCELLCU_XPATH = 0;
+    NRFREQRELATION_XPATH = 0;
+    GNBCUCP_FUNCTION_XPATH = 0;
 
     netconf_data_unregister_callbacks();
 
@@ -472,7 +483,118 @@ static int netconf_data_update_du(int *k_run, const oai_data_t *oai) {
     return 0;
 }
 
-int netconf_data_update_full(const oai_data_t *oai) {
+static int netconf_data_update_cucp(int *k_run, const oai_data_t *oai) {
+
+    ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/_3gpp-nr-nrm-gnbcucpfunction:GNBCUCPFunction[id='ManagedElement=%s,GNBCUCPFunction=%d']", MANAGED_ELEMENT_XPATH, netconf_config->info.node_id, netconf_config->info.gnb_cu_id);
+    GNBCUCP_FUNCTION_XPATH = xpath_running[*k_run];
+    (*k_run)++;
+
+        STRDUP_OR_FAIL(return 1, values_running[*k_run], "1");
+        ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/priorityLabel", GNBCUCP_FUNCTION_XPATH);
+        (*k_run)++;
+
+	      ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", oai->device_data.gnbId);
+        ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/gNBId", GNBCUCP_FUNCTION_XPATH);
+        (*k_run)++;
+
+	      STRDUP_OR_FAIL(return 1, values_running[*k_run], "32");
+        ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/gNBIdLength", GNBCUCP_FUNCTION_XPATH);
+        (*k_run)++;
+
+        STRDUP_OR_FAIL(return 1, values_running[*k_run], oai->device_data.gnbName);
+        ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/gNBCUName", GNBCUCP_FUNCTION_XPATH);
+        (*k_run)++;
+
+        ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/pLMNId[mcc='%s'][mnc='%s']", GNBCUCP_FUNCTION_XPATH, oai->nrcellcu.mcc, oai->nrcellcu.mnc);
+        (*k_run)++;
+
+        ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/qceIdMappingInfoList[idx='%d']", GNBCUCP_FUNCTION_XPATH, 0);
+        (*k_run)++;
+
+        ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/qceIdMappingInfoList[idx='%d']/pLMNTarget[mcc='%s'][mnc='%s']", GNBCUCP_FUNCTION_XPATH, 0,oai->nrcellcu.mcc, oai->nrcellcu.mnc);
+        (*k_run)++;
+
+        ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/_3gpp-nr-nrm-nrcellcu:NRCellCU[id='ManagedElement=%s,NRCellCu=%d']", GNBCUCP_FUNCTION_XPATH, netconf_config->info.node_id, netconf_config->info.gnb_cu_id);
+        NRCELLCU_XPATH = xpath_running[*k_run];
+        (*k_run)++;
+
+            STRDUP_OR_FAIL(return 1, values_running[*k_run], "1");
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/priorityLabel", NRCELLCU_XPATH);
+            (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", netconf_config->info.cell_local_id);
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/cellLocalId", NRCELLCU_XPATH);
+            (*k_run)++;
+
+		        char sdHex[9];
+            int sd = oai->nrcellcu.sd;
+            sprintf(sdHex, "%02x:%02x:%02x", (sd >> 16) & 0xff, (sd >> 8) & 0xff, sd & 0xff);
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/pLMNInfoList[mcc='%s'][mnc='%s'][sd='%s'][sst='%d']", NRCELLCU_XPATH, oai->nrcellcu.mcc, oai->nrcellcu.mnc, sdHex, oai->nrcellcu.sst);
+            (*k_run)++;
+
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/_3gpp-nr-nrm-nrfreqrelation:NRFreqRelation[id='ManagedElement=%s,NRFreqRelation=%d']", NRCELLCU_XPATH, netconf_config->info.node_id, netconf_config->info.gnb_cu_id);
+            NRFREQRELATION_XPATH = xpath_running[*k_run];
+            (*k_run)++;
+
+                //ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", oai->nrfreqrel.qRxLevMin);
+                STRDUP_OR_FAIL(return 1, values_running[*k_run], "-100");
+                ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/qRxLevMin", NRFREQRELATION_XPATH);
+                (*k_run)++;
+
+                //ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", oai->nrfreqrel.threshXHighP);
+                STRDUP_OR_FAIL(return 1, values_running[*k_run], "40");
+                ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/threshXHighP", NRFREQRELATION_XPATH);
+                (*k_run)++;
+
+                //ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", oai->nrfreqrel.threshXHighQ);
+                STRDUP_OR_FAIL(return 1, values_running[*k_run], "30");
+                ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/threshXHighQ", NRFREQRELATION_XPATH);
+                (*k_run)++;
+
+                //ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", oai->nrfreqrel.threshXLowP);
+                STRDUP_OR_FAIL(return 1, values_running[*k_run], "5");
+                ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/threshXLowP", NRFREQRELATION_XPATH);
+                (*k_run)++;
+
+                //ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", oai->nrfreqrel.threshXLowQ);
+                STRDUP_OR_FAIL(return 1, values_running[*k_run], "5");
+                ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/threshXLowQ", NRFREQRELATION_XPATH);
+                (*k_run)++;
+
+                //ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", oai->nrfreqrel.tReselectionNR);
+                STRDUP_OR_FAIL(return 1, values_running[*k_run], "2");
+                ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/tReselectionNR", NRFREQRELATION_XPATH);
+                (*k_run)++;
+
+                //ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", oai->nrfreqrel.tReselectionNRSfHigh);
+                STRDUP_OR_FAIL(return 1, values_running[*k_run], "75");
+                ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/tReselectionNRSfHigh", NRFREQRELATION_XPATH);
+                (*k_run)++;
+
+                //ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", oai->nrfreqrel.tReselectionNRSfMedium);
+                STRDUP_OR_FAIL(return 1, values_running[*k_run], "50");
+                ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/tReselectionNRSfMedium", NRFREQRELATION_XPATH);
+                (*k_run)++;
+
+                //ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%s", oai->nrfreqrel.nRFrequencyRef);
+                STRDUP_OR_FAIL(return 1, values_running[*k_run], "ManagedElement=oai");
+                ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/nRFrequencyRef", NRFREQRELATION_XPATH);
+                (*k_run)++;
+
+                //ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", oai->nrfreqrel.cellReselectionPriority);
+                STRDUP_OR_FAIL(return 1, values_running[*k_run], "32");
+                ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/cellReselectionPriority", NRFREQRELATION_XPATH);
+                (*k_run)++;
+
+                //ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", oai->nrfreqrel.cellReselectionSubPriority);
+                STRDUP_OR_FAIL(return 1, values_running[*k_run], "2");
+                ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/cellReselectionSubPriority", NRFREQRELATION_XPATH);
+                (*k_run)++;
+
+    return 0;
+}
+
+int netconf_data_update_full(const oai_data_t *oai, node_type_t nt) {
     int rc = 0;
 
     rc = netconf_data_unregister_callbacks();
@@ -518,6 +640,10 @@ int netconf_data_update_full(const oai_data_t *oai) {
     
     NRSECTORCARRIER_XPATH = 0;
 
+    NRCELLCU_XPATH = 0;
+    NRFREQRELATION_XPATH = 0;
+    GNBCUCP_FUNCTION_XPATH = 0;
+
     int k_running = 0, k_operational = 0;
 
     ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "/_3gpp-common-managed-element:ManagedElement[id='ManagedElement=%s']", netconf_config->info.node_id);
@@ -559,7 +685,7 @@ int netconf_data_update_full(const oai_data_t *oai) {
         ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "%s/attributes/SupportedPerfMetricGroups", MANAGED_ELEMENT_XPATH_OPER);
         k_operational++;
 
-            if (netconf_data_update_perf_du(&k_operational) != 0) {
+            if (NODE_HAS_DU(nt) && netconf_data_update_perf_du(&k_operational) != 0) {
                 log_error("netconf_data_update_perf_du() failed"); \
                 goto failure;
             }
@@ -577,8 +703,13 @@ int netconf_data_update_full(const oai_data_t *oai) {
             k_operational++;
 
 
-        if (netconf_data_update_du(&k_running, oai) != 0) {
+        if (NODE_HAS_DU(nt) && netconf_data_update_du(&k_running, oai) != 0) {
           log_error("netconf_data_update_du() failed");
+          goto failure;
+        }
+
+        if (NODE_HAS_CUCP(nt) && netconf_data_update_cucp(&k_running, oai) != 0) {
+          log_error("netconf_data_update_cucp() failed");
           goto failure;
         }
 

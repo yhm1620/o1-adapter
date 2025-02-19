@@ -24,7 +24,7 @@
 #pragma once
 
 #include <stdint.h>
-
+#include "node_type.h"
 
 typedef struct oai_nrsectcarr_data { 
     char *txDirection;
@@ -56,6 +56,8 @@ typedef struct oai_config_data {
     int gnbId;
     char *gnbName;
     char *vendor;
+    int gnb_cu_Id;
+    char *gnbCuName;
 } oai_device_data_t;
 
 typedef struct oai_bwp_data {
@@ -84,14 +86,40 @@ typedef struct oai_nrcelldu_data {
     uint32_t sst;
 } oai_nrcelldu_data_t;
 
+typedef struct oai_nrfreqrel_data {
+    uint8_t tReselectionNRSfHigh;
+    uint32_t tReselectionNR;
+    uint8_t tReselectionNRSfMedium;
+    char *nRFrequencyRef;
+    uint8_t cellReselectionSubPriority;
+    uint32_t cellReselectionPriority;
+    uint8_t qOffsetFreq;
+    uint32_t threshXLowP;
+    uint32_t threshXLowQ;
+    uint32_t threshXHighQ;
+    uint32_t threshXHighP;
+    int32_t qQualMin;
+    int32_t qRxLevMin;
+} oai_nrfreqrel_data_t;
+
+typedef struct oai_nrcellcu_data{
+    int cellLocalId;
+    char *mcc;
+    char *mnc;
+    uint32_t sst;
+    uint32_t sd;
+}oai_nrcellcu_data_t;
+
 typedef struct oai_data {
     oai_bwp_data_t bwp[2];
     oai_nrcelldu_data_t nrcelldu;
     oai_device_data_t device_data;
     oai_additional_data_t additional_data;
+    oai_nrcellcu_data_t nrcellcu;
     oai_nrsectcarr_data_t nrsectcarr;
+    oai_nrfreqrel_data_t nrfreqrel;
 } oai_data_t;
 
-oai_data_t *oai_data_parse_json(const char *json);
+oai_data_t *oai_data_parse_json(const char *json, node_type_t nodeType);
 void oai_data_print(const oai_data_t *data);
 void oai_data_free(oai_data_t *data);
