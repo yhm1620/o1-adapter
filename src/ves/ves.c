@@ -260,7 +260,7 @@ int ves_pnf_registration_execute(const ves_pnf_registration_data_t *data) {
         goto failed;
     }
 
-    content = str_replace_inplace(content, "@unitType@", ves_config->info.unit_type);
+    content = str_replace_inplace(content, "@unitType@", get_node_type_str(ves_config->info.node_type));
     if(content == 0) {
         log_error("str_replace_inplace() failed");
         goto failed;
