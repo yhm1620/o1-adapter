@@ -47,7 +47,7 @@ static config_t config = {0};
 static int config_ready = 0;
 int log_level;
 
-int config_init(const char *filename, node_type_t nt) {
+int config_init(const char *filename) {
     char *fcontent = 0;
     cJSON *cjson = 0;
     
@@ -406,7 +406,30 @@ int config_init(const char *filename, node_type_t nt) {
     }
     config.info.gnb_du_id = object->valueint;
 
-    if (NODE_HAS_CUCP(nt))
+    object = cJSON_GetObjectItem(top, "unit-type");
+    if(object == 0) {
+        log_error("config json parser error: unit-type");
+        goto failure;
+    }
+    strobject = cJSON_GetStringValue(object);
+    if(strobject == 0) {
+        log_error("config json strobject null");
+        goto failure;
+    }
+    if (strcasecmp(strobject, "gnb") == 0)
+        config.info.node_type = NODE_TYPE_gNB;
+    else if (strcasecmp(strobject, "cu-cp") == 0)
+        config.info.node_type = NODE_TYPE_CUCP;
+    else if (strcasecmp(strobject, "cu-up") == 0)
+        config.info.node_type = NODE_TYPE_CUUP;
+    else if (strcasecmp(strobject, "du") == 0)
+        config.info.node_type = NODE_TYPE_DU;
+    else {
+        log_error("unrecognized unit type %s", strobject);
+        goto failure;
+    }
+
+    if (NODE_HAS_CUCP(config.info.node_type))
       JSON_GET_NUMBER(top, "gnb-cu-id", config.info.gnb_cu_id);
 
     object = cJSON_GetObjectItem(top, "cell-local-id");
@@ -492,22 +515,6 @@ int config_init(const char *filename, node_type_t nt) {
     }
     config.info.model = strdup(strobject);
     if(config.info.model == 0) {
-        log_error("config json strdup error");
-        goto failure;
-    }
-
-    object = cJSON_GetObjectItem(top, "unit-type");
-    if(object == 0) {
-        log_error("config json parser error: unit-type");
-        goto failure;
-    }
-    strobject = cJSON_GetStringValue(object);
-    if(strobject == 0) {
-        log_error("config json strobject null");
-        goto failure;
-    }
-    config.info.unit_type = strdup(strobject);
-    if(config.info.unit_type == 0) {
         log_error("config json strdup error");
         goto failure;
     }
@@ -624,6 +631,7 @@ config_t *config_get() {
     c->info.gnb_cu_id = config.info.gnb_cu_id;
     c->info.cell_local_id = config.info.cell_local_id;
     c->info.node_id = strdup(config.info.node_id);
+    c->info.node_type = config.info.node_type;
     if(c->info.node_id == 0) {
         log_error("info.node_id failed");
         goto failure;
@@ -648,12 +656,6 @@ config_t *config_get() {
         log_error("info.model failed");
         goto failure;
     }
-    c->info.unit_type = strdup(config.info.unit_type);
-    if(c->info.unit_type == 0) {
-        log_error("info.unit_type failed");
-        goto failure;
-    }
-
     return c;
 
 failure:
@@ -708,8 +710,6 @@ void config_free(config_t *cconfig) {
     cconfig->info.managed_element_type = 0;
     free(cconfig->info.model);
     cconfig->info.model = 0;
-    free(cconfig->info.unit_type);
-    cconfig->info.unit_type = 0;
     config_ready = 0;
 
     if(cconfig != &config) {
@@ -756,5 +756,5 @@ void config_print(const config_t *cconfig) {
     log("- info.managed_by: %s", cconfig->info.managed_by);
     log("- info.managed_element_type: %s", cconfig->info.managed_element_type);
     log("- info.model: %s", cconfig->info.model);
-    log("- info.unit_type: %s", cconfig->info.unit_type);
+    log("- info.node_type: %d (%s)", cconfig->info.node_type, get_node_type_str(cconfig->info.node_type));
 }

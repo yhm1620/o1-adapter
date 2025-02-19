@@ -86,12 +86,12 @@ typedef struct config {
         char *managed_by;
         char *managed_element_type;
         char *model;
-        char *unit_type;
+        node_type_t node_type;
     } info;
 
 } config_t;
 
-int config_init(const char *filename, node_type_t nt);
+int config_init(const char *filename);
 config_t *config_get();
 void config_free();
 
