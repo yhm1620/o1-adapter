@@ -486,19 +486,19 @@ int netconf_data_update_full(const oai_data_t *oai) {
                 ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/ssbFrequency", NRCELLDU_XPATH);
                 k_running++;
 
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", 5);  //checkAL
+                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrcelldu.ssbPeriodicity);
                 ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/ssbPeriodicity", NRCELLDU_XPATH);
                 k_running++;
 
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", 15);  //checkAL
+                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrcelldu.ssbSubCarrierSpacing);
                 ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/ssbSubCarrierSpacing", NRCELLDU_XPATH);
                 k_running++;
 
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", 1);  //checkAL
+                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrcelldu.ssbOffset);
                 ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/ssbOffset", NRCELLDU_XPATH);
                 k_running++;
 
-                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", 1);  //checkAL
+                ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrcelldu.ssbDuration);
                 ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/ssbDuration", NRCELLDU_XPATH);
                 k_running++;
 
@@ -1103,19 +1103,19 @@ int netconf_data_update_nrcelldu(const oai_data_t *oai) {
         ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/ssbFrequency", NRCELLDU_XPATH);
         k_running++;
 
-        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", 5);  //checkAL
+        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrcelldu.ssbPeriodicity);
         ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/ssbPeriodicity", NRCELLDU_XPATH);
         k_running++;
 
-        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", 15);  //checkAL
+        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrcelldu.ssbSubCarrierSpacing);
         ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/ssbSubCarrierSpacing", NRCELLDU_XPATH);
         k_running++;
 
-        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", 1);  //checkAL
+        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrcelldu.ssbOffset);
         ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/ssbOffset", NRCELLDU_XPATH);
         k_running++;
 
-        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", 1);  //checkAL
+        ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "%d", oai->nrcelldu.ssbDuration);
         ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/ssbDuration", NRCELLDU_XPATH);
         k_running++;
 

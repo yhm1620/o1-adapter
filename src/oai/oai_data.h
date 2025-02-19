@@ -73,6 +73,10 @@ typedef struct oai_nrcelldu_data {
     int bSChannelBwUL;
     int nRPCI;
     int nRTAC;
+    int ssbSubCarrierSpacing;
+    int ssbOffset;
+    int ssbPeriodicity;
+    int ssbDuration;
 
     char* mcc;
     char* mnc;
