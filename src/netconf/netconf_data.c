@@ -566,30 +566,18 @@ int netconf_data_update_full(const oai_data_t *oai) {
 
 
 
-        asprintf(&xpath_running[k_running], "%s/_3gpp-common-managed-element:AlarmList[id='ManagedElement=%s,AlarmList=1']", MANAGED_ELEMENT_XPATH, netconf_config->info.node_id);
-        if(xpath_running[k_running] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/_3gpp-common-managed-element:AlarmList[id='ManagedElement=%s,AlarmList=1']", MANAGED_ELEMENT_XPATH, netconf_config->info.node_id);
         ALARMLIST_XPATH = xpath_running[k_running];
         k_running++;
 
-        asprintf(&xpath_operational[k_operational], "%s/_3gpp-common-managed-element:AlarmList[id='ManagedElement=%s,AlarmList=1']", MANAGED_ELEMENT_XPATH, netconf_config->info.node_id);
-        if(xpath_operational[k_operational] == 0) {
-            log_error("asprintf failed");
-            goto failure;
-        }
+        ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "%s/_3gpp-common-managed-element:AlarmList[id='ManagedElement=%s,AlarmList=1']", MANAGED_ELEMENT_XPATH, netconf_config->info.node_id);
         k_operational++;
 
 
         const alarm_t **alarm = netconf_alarms;
         int i = 0;
         while(*alarm) {
-            asprintf(&xpath_running[k_running], "%s/attributes/alarmRecords[alarmId='%s-%s']", ALARMLIST_XPATH, (*alarm)->object_instance, (*alarm)->alarm);
-            if(xpath_running[k_running] == 0) {
-                log_error("asprintf failed");
-                goto failure;
-            }
+            ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/alarmRecords[alarmId='%s-%s']", ALARMLIST_XPATH, (*alarm)->object_instance, (*alarm)->alarm);
             ALARM_XPATH[i] = xpath_running[k_running];
             k_running++;
 
