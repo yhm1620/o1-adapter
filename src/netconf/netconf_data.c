@@ -52,6 +52,7 @@ static const char **ALARM_XPATH_OPER = 0;
 
 static const char *NRSECTORCARRIER_XPATH = 0;
 
+static const char *NRCELLCU_XPATH = 0;
 static const char *NRFREQRELATION_XPATH=0;
 static const char *GNBCUCP_FUNCTION_XPATH = 0;
 
@@ -85,6 +86,7 @@ int netconf_data_init(const config_t *config) {
 
     NRSECTORCARRIER_XPATH = 0;
 
+    NRCELLCU_XPATH = 0;
     NRFREQRELATION_XPATH = 0;
     GNBCUCP_FUNCTION_XPATH = 0;
 
@@ -163,6 +165,7 @@ int netconf_data_free() {
     
     NRSECTORCARRIER_XPATH = 0;
  
+    NRCELLCU_XPATH = 0;
     NRFREQRELATION_XPATH = 0;
     GNBCUCP_FUNCTION_XPATH = 0;
 
@@ -518,7 +521,7 @@ static int netconf_data_update_cucp(int *k_run, const oai_data_t *oai) {
         // intentionally left aligned to mark this is the "root leaf" of the
         // following elements (like for NRCELLDU)
         ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/_3gpp-nr-nrm-nrcellcu:NRCellCU[id='ManagedElement=%s,NRCellCu=%d']", GNBCUCP_FUNCTION_XPATH, netconf_config->info.node_id, i);
-        const char *NRCELLCU_XPATH = xpath_running[*k_run];
+        NRCELLCU_XPATH = xpath_running[*k_run];
         (*k_run)++;
 
             STRDUP_OR_FAIL(return 1, values_running[*k_run], "1");
@@ -644,6 +647,7 @@ int netconf_data_update_full(const oai_data_t *oai, node_type_t nt) {
     
     NRSECTORCARRIER_XPATH = 0;
 
+    NRCELLCU_XPATH = 0;
     NRFREQRELATION_XPATH = 0;
     GNBCUCP_FUNCTION_XPATH = 0;
 
