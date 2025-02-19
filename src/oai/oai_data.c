@@ -69,14 +69,20 @@ bool oai_data_parse_cucp_json(cJSON *obj, oai_data_t *data) {
     }
 
     int n = cJSON_GetArraySize(nrcellcu);
+    data->num_nrcellcu = n;
+    data->nrcellcu = calloc(n, sizeof(*data->nrcellcu));
+    if (!data->nrcellcu) {
+      log_error("cannot allocate nrcellcu");
+      return false;
+    }
 
     for (int i = 0; i < n; ++i) {
         cJSON *cell = cJSON_GetArrayItem(nrcellcu, i);
-        JSON_GET_NUMBER(return false, cell, "nrcellcu3gpp:cellLocalId", data->nrcellcu.cellLocalId);
-        JSON_GET_STRING(return false, cell, "nrcellcu3gpp:mcc", data->nrcellcu.mcc);
-        JSON_GET_STRING(return false, cell, "nrcellcu3gpp:mnc", data->nrcellcu.mnc);
-        JSON_GET_NUMBER(return false, cell, "nrcellcu3gpp:sst", data->nrcellcu.sst);
-        JSON_GET_NUMBER(return false, cell, "nrcellcu3gpp:sd", data->nrcellcu.sd);
+        JSON_GET_NUMBER(return false, cell, "nrcellcu3gpp:cellLocalId", data->nrcellcu[i].cellLocalId);
+        JSON_GET_STRING(return false, cell, "nrcellcu3gpp:mcc", data->nrcellcu[i].mcc);
+        JSON_GET_STRING(return false, cell, "nrcellcu3gpp:mnc", data->nrcellcu[i].mnc);
+        JSON_GET_NUMBER(return false, cell, "nrcellcu3gpp:sst", data->nrcellcu[i].sst);
+        JSON_GET_NUMBER(return false, cell, "nrcellcu3gpp:sd", data->nrcellcu[i].sd);
     }
 
     return true;
@@ -605,7 +611,13 @@ void oai_data_print(const oai_data_t *data) {
     log("DEVICE.vendor: %s\n", data->device_data.vendor);
     log("\n");
 
-    log("NRCELLCU.cellLocalId: %d\n", data->nrcellcu.cellLocalId);
+    for (int i = 0; i < data->num_nrcellcu; ++i) {
+        log("NRCELLCU[%d].cellLocalId: %d\n", i, data->nrcellcu[i].cellLocalId);
+        log("NRCELLCU[%d].mcc: %s\n", i, data->nrcellcu[i].mcc);
+        log("NRCELLCU[%d].mnc: %s\n", i, data->nrcellcu[i].mnc);
+        log("NRCELLCU[%d].sst: %d\n", i, data->nrcellcu[i].sst);
+        log("NRCELLCU[%d].sd: %d\n", i, data->nrcellcu[i].sd);
+    }
     log("\n");
 
     log("\n");
@@ -648,10 +660,14 @@ void oai_data_free(oai_data_t *data) {
     free(data->additional_data.ues_thp);
     data->additional_data.ues_thp = 0;
 
-    free(data->nrcellcu.mcc);
-    data->nrcellcu.mcc = 0;
-    free(data->nrcellcu.mnc);
-    data->nrcellcu.mnc = 0;
+    for (int i = 0; i < data->num_nrcellcu; ++i) {
+      free(data->nrcellcu[i].mcc);
+      data->nrcellcu[i].mcc = 0;
+      free(data->nrcellcu[i].mnc);
+      data->nrcellcu[i].mnc = 0;
+    }
+    free(data->nrcellcu);
+    data->nrcellcu = 0;
 
     free(data);
 }

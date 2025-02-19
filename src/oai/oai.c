@@ -48,8 +48,10 @@ int oai_init() {
 
     current_data.additional_data.frameType = strdup("");
 
-    current_data.nrcellcu.mcc = strdup("");
-    current_data.nrcellcu.mnc = strdup("");
+    for (int i = 0; i < current_data.num_nrcellcu; ++i) {
+        current_data.nrcellcu[i].mcc = strdup("");
+        current_data.nrcellcu[i].mnc = strdup("");
+    }
 
     return 0;
 }
@@ -64,8 +66,10 @@ int oai_free() {
     free(current_data.additional_data.frameType);
     free(current_data.additional_data.ues);
 
-    free(current_data.nrcellcu.mcc);
-    free(current_data.nrcellcu.mnc);
+    for (int i = 0; i < current_data.num_nrcellcu; ++i) {
+        free(current_data.nrcellcu[i].mcc);
+        free(current_data.nrcellcu[i].mnc);
+    }
 
     memset(&current_data, 0, sizeof(oai_data_t));
     return 0;

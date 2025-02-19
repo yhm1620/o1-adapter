@@ -505,16 +505,22 @@ static int netconf_data_update_cucp(int *k_run, const oai_data_t *oai) {
         ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/gNBCUName", GNBCUCP_FUNCTION_XPATH);
         (*k_run)++;
 
-        ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/pLMNId[mcc='%s'][mnc='%s']", GNBCUCP_FUNCTION_XPATH, oai->nrcellcu.mcc, oai->nrcellcu.mnc);
+        ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/pLMNId[mcc='%s'][mnc='%s']", GNBCUCP_FUNCTION_XPATH, "001", "01");
         (*k_run)++;
 
         ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/qceIdMappingInfoList[idx='%d']", GNBCUCP_FUNCTION_XPATH, 0);
         (*k_run)++;
 
-        ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/qceIdMappingInfoList[idx='%d']/pLMNTarget[mcc='%s'][mnc='%s']", GNBCUCP_FUNCTION_XPATH, 0, oai->nrcellcu.mcc, oai->nrcellcu.mnc);
+        ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/qceIdMappingInfoList[idx='%d']/pLMNTarget[mcc='%s'][mnc='%s']", GNBCUCP_FUNCTION_XPATH, 0, "001", "01");
         (*k_run)++;
 
-        ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/_3gpp-nr-nrm-nrcellcu:NRCellCU[id='ManagedElement=%s,NRCellCu=%d']", GNBCUCP_FUNCTION_XPATH, netconf_config->info.node_id, netconf_config->info.gnb_cu_id);
+        for (int i = 0; i < oai->num_nrcellcu; ++i) {
+
+            const oai_nrcellcu_data_t *nrcellcu = &oai->nrcellcu[i];
+
+        // intentionally left aligned to mark this is the "root leaf" of the
+        // following elements (like for NRCELLDU)
+        ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/_3gpp-nr-nrm-nrcellcu:NRCellCU[id='ManagedElement=%s,NRCellCu=%d']", GNBCUCP_FUNCTION_XPATH, netconf_config->info.node_id, i);
         NRCELLCU_XPATH = xpath_running[*k_run];
         (*k_run)++;
 
@@ -522,17 +528,17 @@ static int netconf_data_update_cucp(int *k_run, const oai_data_t *oai) {
             ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/priorityLabel", NRCELLCU_XPATH);
             (*k_run)++;
 
-            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", netconf_config->info.cell_local_id);
+            ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", nrcellcu->cellLocalId);
             ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/cellLocalId", NRCELLCU_XPATH);
             (*k_run)++;
 
 		        char sdHex[9];
-            int sd = oai->nrcellcu.sd;
+            int sd = nrcellcu->sd;
             sprintf(sdHex, "%02x:%02x:%02x", (sd >> 16) & 0xff, (sd >> 8) & 0xff, sd & 0xff);
-            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/pLMNInfoList[mcc='%s'][mnc='%s'][sd='%s'][sst='%d']", NRCELLCU_XPATH, oai->nrcellcu.mcc, oai->nrcellcu.mnc, sdHex, oai->nrcellcu.sst);
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/pLMNInfoList[mcc='%s'][mnc='%s'][sd='%s'][sst='%d']", NRCELLCU_XPATH, nrcellcu->mcc, nrcellcu->mnc, sdHex, nrcellcu->sst);
             (*k_run)++;
 
-            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/_3gpp-nr-nrm-nrfreqrelation:NRFreqRelation[id='ManagedElement=%s,NRFreqRelation=%d']", NRCELLCU_XPATH, netconf_config->info.node_id, netconf_config->info.gnb_cu_id);
+            ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/_3gpp-nr-nrm-nrfreqrelation:NRFreqRelation[id='ManagedElement=%s,NRFreqRelation=%d']", NRCELLCU_XPATH, netconf_config->info.node_id, i);
             NRFREQRELATION_XPATH = xpath_running[*k_run];
             (*k_run)++;
 
@@ -590,6 +596,7 @@ static int netconf_data_update_cucp(int *k_run, const oai_data_t *oai) {
                 STRDUP_OR_FAIL(return 1, values_running[*k_run], "2");
                 ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/cellReselectionSubPriority", NRFREQRELATION_XPATH);
                 (*k_run)++;
+        }
 
     return 0;
 }
