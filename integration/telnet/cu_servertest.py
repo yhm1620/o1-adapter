@@ -31,11 +31,17 @@ o1_stats_template = """{
       "nrfreqrel3gpp:pMax": 20
     },
     "NRCELLCU": [{
-      "nrcellcu3gpp:cellLocalId": 0,
-      "nrcellcu3gpp:mcc": "208",
-      "nrcellcu3gpp:mnc": "95",
+      "nrcellcu3gpp:cellLocalId": 10,
+      "nrcellcu3gpp:mcc": "001",
+      "nrcellcu3gpp:mnc": "01",
       "nrcellcu3gpp:sst": 1,
-      "nrcellcu3gpp:sd": 1
+      "nrcellcu3gpp:sd": 16777215
+    },{
+      "nrcellcu3gpp:cellLocalId": 20,
+      "nrcellcu3gpp:mcc": "001",
+      "nrcellcu3gpp:mnc": "01",
+      "nrcellcu3gpp:sst": 2,
+      "nrcellcu3gpp:sd": 16777215
     }],
     "device": {
       "gnbId": @current_gnbid@,
