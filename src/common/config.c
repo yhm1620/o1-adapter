@@ -631,6 +631,7 @@ config_t *config_get() {
     c->info.gnb_cu_id = config.info.gnb_cu_id;
     c->info.cell_local_id = config.info.cell_local_id;
     c->info.node_id = strdup(config.info.node_id);
+    c->info.node_type = config.info.node_type;
     if(c->info.node_id == 0) {
         log_error("info.node_id failed");
         goto failure;
@@ -755,5 +756,5 @@ void config_print(const config_t *cconfig) {
     log("- info.managed_by: %s", cconfig->info.managed_by);
     log("- info.managed_element_type: %s", cconfig->info.managed_element_type);
     log("- info.model: %s", cconfig->info.model);
-    log("- info.node_type: %s", get_node_type_str(cconfig->info.node_type));
+    log("- info.node_type: %d (%s)", cconfig->info.node_type, get_node_type_str(cconfig->info.node_type));
 }
