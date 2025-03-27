@@ -1,16 +1,10 @@
-**Open Air Interface O1-Adapter**
+**OpenAirInterface O1-Adapter**
 
 **Table of Contents**
 
 [[_TOC_]]
 
 ## Introduction
-
- "open air interface" refers to two related concepts in the telecommunications world:
-
-1. **OpenAirInterface (OAI):** This is a specific software platform developed by EURECOM, a European research institute. OAI is an open-source implementation of the LTE and 5G standards, allowing anyone to access, modify, and use the software for research and development purposes. It serves as a valuable tool for fostering innovation in mobile communication technologies.
-
-2. **Open RAN Interface:** In a broader sense, "open air interface" can also refer to the general concept of open interfaces within the Open Radio Access Network (Open RAN) architecture. An Open RAN disaggregates the traditional cellular network infrastructure, allowing different vendors to supply various components like radios and baseband units. This approach fosters competition and innovation but requires standardized interfaces for these components to interoperate seamlessly.
 
 The O1 Interface, as described previously, is a crucial example of such an open interface within the Open RAN architecture.
 
@@ -59,6 +53,26 @@ oai-adapters repo-root
  - *build.adapter.sh*: build adapter script
  - *start-adapter.sh*: start/stop adapter
  - *Makefile*: Execute build/integration tasks (GNU Make)
+
+## TLS Support 
+
+Netopeer server is handled by the entrypoint script `./docker/scripts/adapter_entrypoint.sh` and the 
+client and server certificates already exist in the `./docker/tls/` respository. Currently it supports 
+both TLSv1.2 and TLSv1.3.
+
+If you would like to create yourself then yourself then you need to make changes in 
+`./docker/tls/tls_keystore.xml` and `./docker/tls/tls_truststore.xml` with server and client certificate.
+
+The client certificates are here --> `docker/tls_certs/client.crt` and `docker/tls_certs/client.key`
+
+Command to test tls client:
+
+```
+#tls1.2
+openssl s_client -connect 127.0.0.1:6513 -tls1_2 -cert docker/tls_certs/client.crt -key docker/tls_certs/client.key
+#tls1.3
+openssl s_client -connect 127.0.0.1:6513 -tls1_3 -cert docker/tls_certs/client.crt -key docker/tls_certs/client.key
+```
 
 See chapter development for more detailed structure.
 
@@ -112,13 +126,13 @@ The groups of information are
     * or number of active UEs for PM Data recording MeanActiveUeDl, MeanActiveUeUl, MaxActiveUeUl and MaxActiveUeDl
   * Alarm notifications, like connection state to OAI Telnet interface.
 
-See for more details: [OAI getlab telneto1](https://gitlab.eurecom.fr/oai/openairinterface5g/-/blob/telnet-o1/common/utils/telnetsrv/DOC/telneto1.md)
+See for more details: [OAI getlab telneto1](https://gitlab.eurecom.fr/oai/openairinterface5g/-/blob/develop/common/utils/telnetsrv/DOC/telneto1.md)
 
 ### Mapping
 
 #### Telnet to NETCONF Mapping
 
-|Name  | Categ.    | JsonType | Description                                                |
+|Name  | Category.    | JsonType | Description                                                |
 | -- | -- | -- | -- |
 | softmodem-o1adapter-connected| alarm|string| Softmodem connection state, Identifier:  node-id \\ Managed by o1-adapter. Reporting status of telnet tcp connection, CLEAR if connection up, MINOR of connection down|
 | [dl:bwp3gpp:isInitialBwp](https://forge.3gpp.org/rep/sa5/MnS/-/blob/Rel-18/yang-models/_3gpp-nr-nrm-bwp.yang#L54) | config | boolean| Telnet type/yangtype: true/INITAL  false/OTHER [type IsInitialBwp](https://forge.3gpp.org/rep/sa5/MnS/-/blob/Rel-18/yang-models/_3gpp-nr-nrm-bwp.yang#L35)|
