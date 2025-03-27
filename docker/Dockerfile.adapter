@@ -140,6 +140,8 @@ COPY ./docker/config/ves-heartbeat.json /adapter/config/ves-heartbeat.json
 COPY ./docker/config/pmData-measData.xml /adapter/config/pmData-measData.xml
 
 COPY ./docker/scripts/adapter_entrypoint.sh /adapter
+# Copy files for TLS support
+COPY ./docker/tls /adapter/tls
 
 WORKDIR /adapter
 ENTRYPOINT [ "/adapter/adapter_entrypoint.sh" ]
