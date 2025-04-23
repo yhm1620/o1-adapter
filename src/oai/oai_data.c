@@ -88,6 +88,37 @@ bool oai_data_parse_cucp_json(cJSON *obj, oai_data_t *data) {
     return true;
 }
 
+bool oai_data_parse_cuup_json(cJSON *obj, oai_data_t *data) {
+
+    cJSON *gnbcuup = cJSON_GetObjectItem(obj, "GNBCUUP");
+    if (gnbcuup == 0) {
+        log_error("not found: GNBCUUP");
+        return false;
+    }
+    if (!cJSON_IsArray(gnbcuup)) {
+        log_error("GNBCUUP not array");
+        return false;
+    }
+
+    int n = cJSON_GetArraySize(gnbcuup);
+    data->num_gnbcuup = n;
+    data->gnbcuup = calloc(n, sizeof(*data->gnbcuup));
+    if (!data->gnbcuup) {
+      log_error("cannot allocate gnbcuup");
+      return false;
+    }
+
+    for (int i = 0; i < n; ++i) {
+        cJSON *cell = cJSON_GetArrayItem(gnbcuup, i);
+        JSON_GET_NUMBER(return false, cell, "nrgnbcuup3gpp:gnbCuupId", data->gnbcuup[i].gnbCuupId);
+        JSON_GET_STRING(return false, cell, "nrgnbcuup3gpp:mcc", data->gnbcuup[i].mcc);
+        JSON_GET_STRING(return false, cell, "nrgnbcuup3gpp:mnc", data->gnbcuup[i].mnc);
+        JSON_GET_NUMBER(return false, cell, "nrgnbcuup3gpp:sst", data->gnbcuup[i].sst);
+        JSON_GET_NUMBER(return false, cell, "nrgnbcuup3gpp:sd", data->gnbcuup[i].sd);
+    }
+
+    return true;
+}
 
 oai_data_t *oai_data_parse_json(const char *json, node_type_t nt) {
     cJSON *cjson = 0;
@@ -567,6 +598,13 @@ oai_data_t *oai_data_parse_json(const char *json, node_type_t nt) {
       }
     }
 
+    if(NODE_HAS_CUUP(nt)){
+      if(!oai_data_parse_cuup_json(o1, data)){
+        log_error("error in oai_data_parse_cucp_json()");
+        goto failed;
+      }
+    }
+
     cJSON_Delete(cjson);
     return data;
 
@@ -620,6 +658,15 @@ void oai_data_print(const oai_data_t *data) {
     }
     log("\n");
 
+    for (int i = 0; i < data->num_nrcellcu; ++i) {
+        log("GMBCUUP[%d].gnbCuupId: %d\n", i, data->gnbcuup[i].gnbCuupId);
+        log("GMBCUUP[%d].mcc: %s\n", i, data->gnbcuup[i].mcc);
+        log("GMBCUUP[%d].mnc: %s\n", i, data->gnbcuup[i].mnc);
+        log("GNBCUUP[%d].sst: %d\n", i, data->gnbcuup[i].sst);
+        log("GNBCUUP[%d].sd: %d\n", i, data->gnbcuup[i].sd);
+    }
+    log("\n");
+
     log("\n");
     log("ADDITIONAL.frameType: %s\n", data->additional_data.frameType);
     log("ADDITIONAL.bandNumber: %d\n", data->additional_data.bandNumber);
@@ -668,6 +715,15 @@ void oai_data_free(oai_data_t *data) {
     }
     free(data->nrcellcu);
     data->nrcellcu = 0;
+
+    for (int i = 0; i < data->num_gnbcuup; ++i) {
+      free(data->gnbcuup[i].mcc);
+      data->gnbcuup[i].mcc = 0;
+      free(data->gnbcuup[i].mnc);
+      data->gnbcuup[i].mnc = 0;
+    }
+    free(data->gnbcuup);
+    data->gnbcuup = 0;
 
     free(data);
 }

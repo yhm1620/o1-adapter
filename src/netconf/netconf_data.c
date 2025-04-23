@@ -56,6 +56,8 @@ static const char *NRCELLCU_XPATH = 0;
 static const char *NRFREQRELATION_XPATH=0;
 static const char *GNBCUCP_FUNCTION_XPATH = 0;
 
+static const char *GNBCUUP_FUNCTION_XPATH = 0;
+
 static const config_t *netconf_config = 0;
 static const alarm_t **netconf_alarms = 0;
 static sr_subscription_ctx_t *netconf_data_subscription = 0;
@@ -89,6 +91,8 @@ int netconf_data_init(const config_t *config) {
     NRCELLCU_XPATH = 0;
     NRFREQRELATION_XPATH = 0;
     GNBCUCP_FUNCTION_XPATH = 0;
+
+    GNBCUUP_FUNCTION_XPATH = 0;
 
     return 0;
 
@@ -168,6 +172,8 @@ int netconf_data_free() {
     NRCELLCU_XPATH = 0;
     NRFREQRELATION_XPATH = 0;
     GNBCUCP_FUNCTION_XPATH = 0;
+
+    GNBCUUP_FUNCTION_XPATH = 0;
 
     netconf_data_unregister_callbacks();
 
@@ -601,6 +607,39 @@ static int netconf_data_update_cucp(int *k_run, const oai_data_t *oai) {
     return 0;
 }
 
+static int netconf_data_update_cuup(int *k_run, const oai_data_t *oai) {
+
+    for (int i = 0; i < oai->num_gnbcuup; ++i) {
+
+        const oai_gnbcuup_data_t *gnbcuup = &oai->gnbcuup[i];
+
+        ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/_3gpp-nr-nrm-gnbcucpfunction:GNBCUCPFunction[id='ManagedElement=%s,GNBCUCPFunction=%d']", MANAGED_ELEMENT_XPATH, netconf_config->info.node_id, netconf_config->info.gnb_cu_id);
+        GNBCUUP_FUNCTION_XPATH = xpath_running[*k_run];
+        (*k_run)++;
+
+        STRDUP_OR_FAIL(return 1, values_running[*k_run], "1");
+        ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/priorityLabel", GNBCUUP_FUNCTION_XPATH);
+        (*k_run)++;
+
+        ASPRINTF_OR_FAIL(return 1, &values_running[*k_run], "%d", gnbcuup->gnbCuupId);
+        ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/gNBId", GNBCUUP_FUNCTION_XPATH);
+        (*k_run)++;
+
+        STRDUP_OR_FAIL(return 1, values_running[*k_run], "32");
+        ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/gNBIdLength", GNBCUCP_FUNCTION_XPATH);
+        (*k_run)++;
+
+        char sdHex[9];
+        int sd = gnbcuup->sd;
+        sprintf(sdHex, "%02x:%02x:%02x", (sd >> 16) & 0xff, (sd >> 8) & 0xff, sd & 0xff);
+        ASPRINTF_OR_FAIL(return 1, &xpath_running[*k_run], "%s/attributes/pLMNInfoList[mcc='%s'][mnc='%s'][sd='%s'][sst='%d']", GNBCUUP_FUNCTION_XPATH, gnbcuup->mcc, gnbcuup->mnc, sdHex, gnbcuup->sst);
+        (*k_run)++;
+
+    }
+
+    return 0;
+}
+
 int netconf_data_update_full(const oai_data_t *oai, node_type_t nt) {
     int rc = 0;
 
@@ -650,6 +689,8 @@ int netconf_data_update_full(const oai_data_t *oai, node_type_t nt) {
     NRCELLCU_XPATH = 0;
     NRFREQRELATION_XPATH = 0;
     GNBCUCP_FUNCTION_XPATH = 0;
+
+    GNBCUUP_FUNCTION_XPATH = 0;
 
     int k_running = 0, k_operational = 0;
 
@@ -720,6 +761,10 @@ int netconf_data_update_full(const oai_data_t *oai, node_type_t nt) {
           goto failure;
         }
 
+        if (NODE_HAS_CUUP(nt) && netconf_data_update_cuup(&k_running, oai) != 0) {
+          log_error("netconf_data_update_cuup() failed");
+          goto failure;
+        }
 
         ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/_3gpp-common-managed-element:AlarmList[id='ManagedElement=%s,AlarmList=1']", MANAGED_ELEMENT_XPATH, netconf_config->info.node_id);
         ALARMLIST_XPATH = xpath_running[k_running];
