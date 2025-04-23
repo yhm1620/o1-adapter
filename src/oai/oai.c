@@ -53,6 +53,11 @@ int oai_init() {
         current_data.nrcellcu[i].mnc = strdup("");
     }
 
+    for (int i = 0; i < current_data.num_gnbcuup; ++i) {
+        current_data.gnbcuup[i].mcc = strdup("");
+        current_data.gnbcuup[i].mnc = strdup("");
+    }
+
     return 0;
 }
 
@@ -69,6 +74,11 @@ int oai_free() {
     for (int i = 0; i < current_data.num_nrcellcu; ++i) {
         free(current_data.nrcellcu[i].mcc);
         free(current_data.nrcellcu[i].mnc);
+    }
+
+    for (int i = 0; i < current_data.num_gnbcuup; ++i) {
+        free(current_data.gnbcuup[i].mcc);
+        free(current_data.gnbcuup[i].mnc);
     }
 
     memset(&current_data, 0, sizeof(oai_data_t));
@@ -90,6 +100,7 @@ int oai_data_feed(const oai_data_t *data, node_type_t nt) {
     #define UPDATE_BWP_UL           0x00000002
     #define UPDATE_NRCELLDU         0x00000004
     #define UPDATE_NRCELLCU         0x00000008
+    #define UPDATE_GNBCUUP          0x00000016
 
     uint32_t update_type = UPDATE_NONE;
 
@@ -217,6 +228,42 @@ int oai_data_feed(const oai_data_t *data, node_type_t nt) {
                 current_data.nrcellcu[i].mnc = strdup(data->nrcellcu[i].mnc);
                 current_data.nrcellcu[i].sst = data->nrcellcu[i].sst;
                 current_data.nrcellcu[i].sd = data->nrcellcu[i].sd;
+            }
+        }
+    }
+
+    if (NODE_HAS_CUUP(nt)) {
+        bool needs_update = current_data.num_gnbcuup != data->num_gnbcuup;
+        if (!needs_update) {
+            // if no update, check individual fields, otherwise surely needs update
+            for (int i = 0; i < current_data.num_gnbcuup; ++i) {
+                oai_gnbcuup_data_t *c = &current_data.gnbcuup[i], *n = &data->gnbcuup[i];
+                needs_update = (c->gnbCuupId != n->gnbCuupId)
+                    || (strcmp(c->mcc, n->mcc) != 0)
+                    || (strcmp(c->mnc, n->mnc) != 0)
+                    || (c->sst != n->sst)
+                    || (c->sd != n->sd);
+                if (needs_update)
+                    break;
+            }
+        }
+        if (needs_update) {
+            update_type |= UPDATE_FULL;
+
+            for (int i = 0; i < current_data.num_gnbcuup; ++i) {
+                free(current_data.gnbcuup[i].mcc);
+                free(current_data.gnbcuup[i].mnc);
+            }
+            free(current_data.gnbcuup);
+
+            current_data.num_gnbcuup = data->num_gnbcuup;
+            current_data.gnbcuup = calloc(current_data.num_gnbcuup, sizeof(*current_data.gnbcuup));
+            for (int i = 0; i < current_data.num_gnbcuup; ++i) {
+                current_data.gnbcuup[i].gnbCuupId = data->gnbcuup[i].gnbCuupId;
+                current_data.gnbcuup[i].mcc = strdup(data->gnbcuup[i].mcc);
+                current_data.gnbcuup[i].mnc = strdup(data->gnbcuup[i].mnc);
+                current_data.gnbcuup[i].sst = data->gnbcuup[i].sst;
+                current_data.gnbcuup[i].sd = data->gnbcuup[i].sd;
             }
         }
     }

@@ -109,13 +109,23 @@ typedef struct oai_nrcellcu_data{
     uint32_t sd;
 }oai_nrcellcu_data_t;
 
+typedef struct oai_gnbcuup_data{
+    int gnbCuupId;
+    char *mcc;
+    char *mnc;
+    uint32_t sst;
+    uint32_t sd;
+}oai_gnbcuup_data_t;
+
 typedef struct oai_data {
     oai_bwp_data_t bwp[2];
     oai_nrcelldu_data_t nrcelldu;
     oai_device_data_t device_data;
     oai_additional_data_t additional_data;
     int num_nrcellcu;
+    int num_gnbcuup;
     oai_nrcellcu_data_t *nrcellcu;
+    oai_gnbcuup_data_t *gnbcuup;
     oai_nrsectcarr_data_t nrsectcarr;
     oai_nrfreqrel_data_t nrfreqrel;
 } oai_data_t;
