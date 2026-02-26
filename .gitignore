@@ -6,3 +6,6 @@ src/run.sh
 
 integration/.ftp/
 integration/oam/
+
+docker/scripts/available-yangs
+docker/scripts/yang
