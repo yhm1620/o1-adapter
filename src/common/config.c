@@ -399,12 +399,14 @@ int config_init(const char *filename) {
         log_error("config json parse error: info");
         goto failure;
     }
-    object = cJSON_GetObjectItem(top, "gnb-du-id");
-    if(object == 0) {
-        log_error("config json parser error: gnb-du-id");
-        goto failure;
+    if(NODE_HAS_DU(config.info.node_type)){
+        object = cJSON_GetObjectItem(top, "gnb-du-id");
+        if(object == 0) {
+            log_error("config json parser error: gnb-du-id");
+            goto failure;
+        }
+        config.info.gnb_du_id = object->valueint;
     }
-    config.info.gnb_du_id = object->valueint;
 
     object = cJSON_GetObjectItem(top, "unit-type");
     if(object == 0) {

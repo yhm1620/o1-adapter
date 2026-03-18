@@ -26,7 +26,7 @@
 #include <stdint.h>
 #include "node_type.h"
 
-typedef struct oai_nrsectcarr_data { 
+typedef struct oai_nrsectcarr_data {
     char *txDirection;
     int configuredMaxTxPower;
     int configuredMaxTxEIRP;
@@ -50,6 +50,12 @@ typedef struct oai_additional_data {
     int *ues;
     int load;
     oai_ues_thp_t *ues_thp;
+    oai_ues_thp_t *ues_thp_unres;
+    int PdcpSduVolumeUl;
+    int PdcpSduVolumeDl;
+    int PdcpPduVolumeUl;
+    int PdcpPduVolumeDl;
+    int packetDropRateDl;
 } oai_additional_data_t;
 
 typedef struct oai_config_data {
@@ -108,6 +114,7 @@ typedef struct oai_nrcellcu_data{
     uint32_t sst;
     uint32_t sd;
 }oai_nrcellcu_data_t;
+
 
 typedef struct oai_data {
     oai_bwp_data_t bwp[2];
