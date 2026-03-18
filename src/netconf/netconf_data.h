@@ -25,6 +25,7 @@
 #include "common/config.h"
 #include "oai/oai_data.h"
 #include "alarms/alarms.h"
+#include "sysrepo.h"
 
 int netconf_data_init(const config_t *config);
 int netconf_data_alarms_init(const alarm_t **alarms);
@@ -35,3 +36,5 @@ int netconf_data_update_bwp_dl(const oai_data_t *oai);
 int netconf_data_update_bwp_ul(const oai_data_t *oai);
 int netconf_data_update_nrcelldu(const oai_data_t *oai);
 int netconf_data_update_alarm(const alarm_t *alarm, int notification_id);
+void updatePerformanceMetricsNames(sr_session_ctx_t *session);
+
