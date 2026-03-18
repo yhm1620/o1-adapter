@@ -24,6 +24,8 @@
 #pragma once
 
 #include "common/config.h"
+#define MAXMETRICS 10
+extern char **performanceMetricsNames;
 
 typedef struct pm_data {
     int numUes;

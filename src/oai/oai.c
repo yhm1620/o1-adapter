@@ -260,6 +260,8 @@ int oai_data_feed(const oai_data_t *data, node_type_t nt) {
             //rc = netconf_data_update_nrcellcu(data);
         }
     }
+    updatePerformanceMetricsNames();
+
 
     rc = ves_set_info(&ves_info);
     if(rc) {

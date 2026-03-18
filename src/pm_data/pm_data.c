@@ -28,10 +28,15 @@
 #include "common/log.h"
 #include "common/utils.h"
 #include "ves/ves.h"
+#include "netconf/netconf_data.h"
+#include "netconf/netconf_session.h"
+
 
 #include <string.h>
 #include <stdlib.h>
 #include <time.h>
+#include <sysrepo.h>
+
 
 #define PM_DATA_PATH            "/ftp"
 
@@ -50,6 +55,9 @@ static pm_data_t *pm_data_accumulator = 0;
 static int pm_data_accumulator_len = 0;
 static time_t pm_data_start_time = 0;
 
+char **performanceMetricsNames;
+int performanceMetricsValues[MAXMETRICS];
+
 static const config_t *pm_data_config = 0;
 static int pm_data_notification_id = 1;
 
@@ -62,6 +70,8 @@ typedef struct pm_write_data {
     int loadAvg;
     long int ue_thp_dl;
     long int ue_thp_ul;
+    char **performanceMetricsNames;
+    int performanceMetricsValues[MAXMETRICS];
 } pm_write_data_t;
 
 static int pm_data_write(pm_write_data_t *data);
@@ -69,6 +79,11 @@ static int pm_data_write(pm_write_data_t *data);
 int pm_data_init(const config_t *config) {
     pm_data_feed_log_period = config->ves.pm_data_interval;
     pm_data_accumulator_size = pm_data_feed_log_period / pm_data_feed_period + 1;
+    performanceMetricsNames = malloc(MAXMETRICS * sizeof(*performanceMetricsNames));
+    for (int i = 0; i < MAXMETRICS; i++){
+        performanceMetricsNames[i] = NULL;
+        performanceMetricsValues[i] = -1;
+    }
     pm_data_accumulator = (pm_data_t *)malloc(sizeof(pm_data_t) * pm_data_accumulator_size);
     if(pm_data_accumulator == 0) {
         log_error("malloc failed");
@@ -95,6 +110,7 @@ int pm_data_init(const config_t *config) {
     return 0;
 
 failure:
+    free(performanceMetricsNames);
     free(pm_data_accumulator);
     pm_data_accumulator = 0;
 
@@ -119,6 +135,7 @@ failure:
 }
 
 int pm_data_free() {
+    free(performanceMetricsNames);
     free(pm_data_accumulator);
     pm_data_accumulator = 0;
     free(ves_template_pm_data);
@@ -207,6 +224,8 @@ void pm_data_loop() {
             .loadAvg = loadAvg,
             .ue_thp_dl = ue_thp_dl,
             .ue_thp_ul = ue_thp_ul,
+            .performanceMetricsNames = performanceMetricsNames,
+            .performanceMetricsValues = {*performanceMetricsValues},
         };
 
         rc = pm_data_write(&data);
@@ -347,34 +366,52 @@ static int pm_data_write(pm_write_data_t *data) {
     char ue_thp_dl_str[10];
     char ue_thp_ul_str[10];
 
+    char performance_metric_values[MAXMETRICS][sizeof(int)];
+    for (int i = 0; i < MAXMETRICS; i++){
+        strcpy(performance_metric_values[i], "-1");
+    }
+
+
     sprintf(mean_active_ue_str, "%d", data->meanActiveUe);
     sprintf(max_active_ue_str, "%d", data->maxActiveUe);
     sprintf(load_avg_str, "%d", data->loadAvg);
     sprintf(ue_thp_dl_str, "%ld", data->ue_thp_dl);
     sprintf(ue_thp_ul_str, "%ld", data->ue_thp_ul);
 
-    content = str_replace_inplace(content, "@mean-active-ue@", mean_active_ue_str);
-    if(content == 0) {
-        log_error("str_replace_inplace() failed");
-        goto failure;
+    for(int i=1; i<=MAXMETRICS; i++){
+        sprintf(performance_metric_values[i], "%d", performanceMetricsValues[i]);
     }
 
-    content = str_replace_inplace(content, "@max-active-ue@", max_active_ue_str);
-    if(content == 0) {
-        log_error("str_replace_inplace() failed");
-        goto failure;
-    }
 
-    content = str_replace_inplace(content, "@load-avg@", load_avg_str);
-    if(content == 0) {
-        log_error("str_replace_inplace() failed");
-        goto failure;
+   char replacement[1024] = "";
+    char temp_buffer[128];
+    int i=0;
+    while(performanceMetricsNames[i] != NULL){
+        if(performanceMetricsNames[i+1] != NULL){
+            if(strcmp(performanceMetricsNames[i], "mean-active-ue")==0){
+                strcpy(performance_metric_values[i], mean_active_ue_str);
+            } else if (strcmp(performanceMetricsNames[i], "max-active-ue")==0){
+                strcpy(performance_metric_values[i], max_active_ue_str);
+            } else if (strcmp(performanceMetricsNames[i], "load-avg")==0){
+                strcpy(performance_metric_values[i], load_avg_str);
+            } else if (strcmp(performanceMetricsNames[i], "ue-thp-dl")==0){
+                strcpy(performance_metric_values[i], ue_thp_dl_str);
+            } else if (strcmp(performanceMetricsNames[i], "ue-thp-ul")==0){
+                strcpy(performance_metric_values[i], ue_thp_ul_str);
+            }
+            snprintf(temp_buffer, sizeof(temp_buffer),"			<measType p=\"%d\">%s</measType>\n", i, performanceMetricsNames[i]);
+        } else {
+            snprintf(temp_buffer, sizeof(temp_buffer),"			<measType p=\"%d\">%s</measType>", i, performanceMetricsNames[i]);
+        }
+        strcat(replacement, temp_buffer);
+        i++;
     }
 
 
     char gnb_du_id[16];
     sprintf(gnb_du_id, "%d", pm_data_config->info.gnb_du_id);
     content = str_replace_inplace(content, "@du-id@", gnb_du_id);
+    content = str_replace_inplace(content, "@metricNames@", replacement);
     if(content == 0) {
         log_error("str_replace_inplace() failed");
         goto failure;
@@ -388,23 +425,19 @@ static int pm_data_write(pm_write_data_t *data) {
         goto failure;
     }
 
-    content = str_replace_inplace(content, "@load-avg@", load_avg_str);
-    if(content == 0) {
-        log_error("str_replace_inplace() failed");
-        goto failure;
+    char replacement2[1024] = "";
+    for(int j=1; j<=i;j++){
+        if(j != i){
+            snprintf(temp_buffer, sizeof(temp_buffer),"				<r p=\"%d\">%s</r>\n", j, performance_metric_values[j]);
+        } else {
+            snprintf(temp_buffer, sizeof(temp_buffer),"				<r p=\"%d\">%s</r>", j, performance_metric_values[j]);
+        }
+        strcat(replacement2, temp_buffer);
     }
 
-    content = str_replace_inplace(content, "@ue-thp-dl@", ue_thp_dl_str);
-    if(content == 0) {
-        log_error("str_replace_inplace() failed");
-        goto failure;
-    }
 
-    content = str_replace_inplace(content, "@ue-thp-ul@", ue_thp_ul_str);
-    if(content == 0) {
-        log_error("str_replace_inplace() failed");
-        goto failure;
-    }
+    content = str_replace_inplace(content, "@metricValues@", replacement2);
+
 
     fprintf(f, "%s", content);
     fclose(f);
