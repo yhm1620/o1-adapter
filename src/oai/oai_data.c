@@ -88,6 +88,487 @@ bool oai_data_parse_cucp_json(cJSON *obj, oai_data_t *data) {
     return true;
 }
 
+bool oai_data_parse_cuup_json(cJSON *obj, oai_data_t *data) {
+
+    cJSON *nrcellcu = cJSON_GetObjectItem(obj, "NRCELLCU");
+    if (nrcellcu == 0) {
+        log_error("not found: NRCELLCU");
+        return false;
+    }
+    if (!cJSON_IsArray(nrcellcu)) {
+        log_error("NRCELLCU not array");
+        return false;
+    }
+
+    int n = cJSON_GetArraySize(nrcellcu);
+    data->num_nrcellcu = n;
+    data->nrcellcu = calloc(n, sizeof(*data->nrcellcu));
+    if (!data->nrcellcu) {
+      log_error("cannot allocate nrcellcu");
+      return false;
+    }
+
+    for (int i = 0; i < n; ++i) {
+        cJSON *cell = cJSON_GetArrayItem(nrcellcu, i);
+        JSON_GET_NUMBER(return false, cell, "nrcellcu3gpp:cellLocalId", data->nrcellcu[i].cellLocalId);
+        JSON_GET_STRING(return false, cell, "nrcellcu3gpp:mcc", data->nrcellcu[i].mcc);
+        JSON_GET_STRING(return false, cell, "nrcellcu3gpp:mnc", data->nrcellcu[i].mnc);
+        JSON_GET_NUMBER(return false, cell, "nrcellcu3gpp:sst", data->nrcellcu[i].sst);
+        JSON_GET_NUMBER(return false, cell, "nrcellcu3gpp:sd", data->nrcellcu[i].sd);
+    }
+
+    cJSON *device = cJSON_GetObjectItem(obj, "device");
+    if (device == 0) {
+        log_error("not found: device");
+        return false;
+    }
+    JSON_GET_NUMBER(return false, device, "gNBId", data->device_data.gnbId);
+    JSON_GET_STRING(return false, device, "gnbName", data->device_data.gnbName);
+    JSON_GET_STRING(return false, device, "vendor", data->device_data.vendor);
+
+    cJSON *additional = cJSON_GetObjectItem(obj, "O1-Operational");
+    if(additional == 0) {
+        log_error("not found: O1-Operational");
+        return false;
+    }
+    JSON_GET_NUMBER(return false, additional, "PdcpSduVolumeUl", data->additional_data.PdcpSduVolumeUl);
+    JSON_GET_NUMBER(return false, additional, "PdcpSduVolumeDl", data->additional_data.PdcpSduVolumeDl);
+    JSON_GET_NUMBER(return false, additional, "PdcpPduVolumeUl", data->additional_data.PdcpPduVolumeUl);
+    JSON_GET_NUMBER(return false, additional, "PdcpPduVolumeDl", data->additional_data.PdcpPduVolumeDl);
+
+    return true;
+}
+
+bool oai_data_parse_du_json(cJSON *o1, oai_data_t *data, cJSON *object, cJSON *cjson) {
+    cJSON *bwp = cJSON_GetObjectItem(o1, "BWP");
+        if(bwp == 0) {
+            log_error("not found: BWP");
+            return false;
+        }
+
+        {
+            cJSON *bwp_dl = cJSON_GetObjectItem(bwp, "dl");
+            if(bwp_dl == 0) {
+                log_error("not found: dl");
+                return false;
+            }
+
+            if(!cJSON_IsArray(bwp_dl)) {
+                log_error("bwp_dl not array");
+                return false;
+            }
+
+            cJSON *bwpElement = cJSON_GetArrayItem(bwp_dl, 0);
+
+            object = cJSON_GetObjectItem(bwpElement, "bwp3gpp:isInitialBwp");
+            if(object == 0) {
+                log_error("not found: bwp3gpp:isInitialBwp");
+                return false;
+            }
+            if(!cJSON_IsBool(object)) {
+                log_error("failed type: bwp3gpp:isInitialBwp");
+                return false;
+            }
+            data->bwp[0].isInitialBwp = cJSON_IsTrue(object);
+
+
+            object = cJSON_GetObjectItem(bwpElement, "bwp3gpp:numberOfRBs");
+            if(object == 0) {
+                log_error("not found: bwp3gpp:numberOfRBs");
+                return false;
+            }
+            if(!cJSON_IsNumber(object)) {
+                log_error("failed type: bwp3gpp:numberOfRBs");
+                return false;
+            }
+            data->bwp[0].numberOfRBs = object->valueint;
+
+
+            object = cJSON_GetObjectItem(bwpElement, "bwp3gpp:startRB");
+            if(object == 0) {
+                log_error("not found: bwp3gpp:startRB");
+                return false;
+            }
+            if(!cJSON_IsNumber(object)) {
+                log_error("failed type: bwp3gpp:startRB");
+                return false;
+            }
+            data->bwp[0].startRB = object->valueint;
+
+
+            object = cJSON_GetObjectItem(bwpElement, "bwp3gpp:subCarrierSpacing");
+            if(object == 0) {
+                log_error("not found: bwp3gpp:subCarrierSpacing");
+                return false;
+            }
+            if(!cJSON_IsNumber(object)) {
+                log_error("failed type: bwp3gpp:subCarrierSpacing");
+                return false;
+            }
+            switch(object->valueint) {
+                case 0:
+                    data->bwp[0].subCarrierSpacing = 15;
+                    break;
+
+                case 1:
+                    data->bwp[0].subCarrierSpacing = 30;
+                    break;
+
+                case 2:
+                    data->bwp[0].subCarrierSpacing = 60;
+                    break;
+
+                case 3:
+                    data->bwp[0].subCarrierSpacing = 120;
+                    break;
+
+                default:
+                    data->bwp[0].subCarrierSpacing = object->valueint;
+            }
+        }
+
+        {
+            cJSON *bwp_ul = cJSON_GetObjectItem(bwp, "ul");
+            if(bwp_ul == 0) {
+                log_error("not found: ul");
+                return false;
+            }
+
+            if(!cJSON_IsArray(bwp_ul)) {
+                log_error("bwp_ul not array");
+                return false;
+            }
+
+            cJSON *bwpElement = cJSON_GetArrayItem(bwp_ul, 0);
+
+            object = cJSON_GetObjectItem(bwpElement, "bwp3gpp:isInitialBwp");
+            if(object == 0) {
+                log_error("not found: bwp3gpp:isInitialBwp");
+                return false;
+            }
+            if(!cJSON_IsBool(object)) {
+                log_error("failed type: bwp3gpp:isInitialBwp");
+                return false;
+            }
+            data->bwp[1].isInitialBwp = cJSON_IsTrue(object);
+
+
+            object = cJSON_GetObjectItem(bwpElement, "bwp3gpp:numberOfRBs");
+            if(object == 0) {
+                log_error("not found: bwp3gpp:numberOfRBs");
+                return false;
+            }
+            if(!cJSON_IsNumber(object)) {
+                log_error("failed type: bwp3gpp:numberOfRBs");
+                return false;
+            }
+            data->bwp[1].numberOfRBs = object->valueint;
+
+
+            object = cJSON_GetObjectItem(bwpElement, "bwp3gpp:startRB");
+            if(object == 0) {
+                log_error("not found: bwp3gpp:startRB");
+                return false;
+            }
+            if(!cJSON_IsNumber(object)) {
+                log_error("failed type: bwp3gpp:startRB");
+                return false;
+            }
+            data->bwp[1].startRB = object->valueint;
+
+
+            object = cJSON_GetObjectItem(bwpElement, "bwp3gpp:subCarrierSpacing");
+            if(object == 0) {
+                log_error("not found: bwp3gpp:subCarrierSpacing");
+                return false;
+            }
+            if(!cJSON_IsNumber(object)) {
+                log_error("failed type: bwp3gpp:subCarrierSpacing");
+                return false;
+            }
+            switch(object->valueint) {
+                case 0:
+                    data->bwp[1].subCarrierSpacing = 15;
+                    break;
+
+                case 1:
+                    data->bwp[1].subCarrierSpacing = 30;
+                    break;
+
+                case 2:
+                    data->bwp[1].subCarrierSpacing = 60;
+                    break;
+
+                case 3:
+                    data->bwp[1].subCarrierSpacing = 120;
+                    break;
+
+                default:
+                    data->bwp[1].subCarrierSpacing = object->valueint;
+            }
+        }
+
+        cJSON *nrcelldu = cJSON_GetObjectItem(o1, "NRCELLDU");
+        if(nrcelldu == 0) {
+            log_error("not found: NRCELLDU");
+            return false;
+        }
+
+        object = cJSON_GetObjectItem(nrcelldu, "nrcelldu3gpp:ssbFrequency");
+        if(object == 0) {
+            log_error("not found: nrcelldu3gpp:ssbFrequency");
+            return false;
+        }
+        if(!cJSON_IsNumber(object)) {
+            log_error("failed type: nrcelldu3gpp:ssbFrequency");
+            return false;
+        }
+        data->nrcelldu.ssbFrequency = object->valueint;
+
+        object = cJSON_GetObjectItem(nrcelldu, "nrcelldu3gpp:arfcnDL");
+        if(object == 0) {
+            log_error("not found: nrcelldu3gpp:arfcnDL");
+            return false;
+        }
+        if(!cJSON_IsNumber(object)) {
+            log_error("failed type: nrcelldu3gpp:arfcnDL");
+            return false;
+        }
+        data->nrcelldu.arfcnDL = object->valueint;
+
+        object = cJSON_GetObjectItem(nrcelldu, "nrcelldu3gpp:bSChannelBwDL");
+        if(object == 0) {
+            log_error("not found: nrcelldu3gpp:bSChannelBwDL");
+            return false;
+        }
+        if(!cJSON_IsNumber(object)) {
+            log_error("failed type: nrcelldu3gpp:bSChannelBwDL");
+            return false;
+        }
+        data->nrcelldu.bSChannelBwDL = object->valueint;
+
+        object = cJSON_GetObjectItem(nrcelldu, "nrcelldu3gpp:arfcnUL");
+        if(object == 0) {
+            log_error("not found: nrcelldu3gpp:arfcnUL");
+            return false;
+        }
+        if(!cJSON_IsNumber(object)) {
+            log_error("failed type: nrcelldu3gpp:arfcnUL");
+            return false;
+        }
+        data->nrcelldu.arfcnUL = object->valueint;
+
+        object = cJSON_GetObjectItem(nrcelldu, "nrcelldu3gpp:bSChannelBwUL");
+        if(object == 0) {
+            log_error("not found: nrcelldu3gpp:bSChannelBwUL");
+            return false;
+        }
+        if(!cJSON_IsNumber(object)) {
+            log_error("failed type: nrcelldu3gpp:bSChannelBwUL");
+            return false;
+        }
+        data->nrcelldu.bSChannelBwUL = object->valueint;
+
+        object = cJSON_GetObjectItem(nrcelldu, "nrcelldu3gpp:nRPCI");
+        if(object == 0) {
+            log_error("not found: nrcelldu3gpp:nRPCI");
+            return false;
+        }
+        if(!cJSON_IsNumber(object)) {
+            log_error("failed type: nrcelldu3gpp:nRPCI");
+            return false;
+        }
+        data->nrcelldu.nRPCI = object->valueint;
+
+        object = cJSON_GetObjectItem(nrcelldu, "nrcelldu3gpp:nRTAC");
+        if(object == 0) {
+            log_error("not found: nrcelldu3gpp:nRTAC");
+            return false;
+        }
+        if(!cJSON_IsNumber(object)) {
+            log_error("failed type: nrcelldu3gpp:nRTAC");
+            return false;
+        }
+        data->nrcelldu.nRTAC = object->valueint;
+
+        object = cJSON_GetObjectItem(nrcelldu, "nrcelldu3gpp:mcc");
+        if(object == 0) {
+            log_error("not found: nrcelldu3gpp:mcc");
+            return false;
+        }
+        if(!cJSON_IsString(object)) {
+            log_error("failed type: nrcelldu3gpp:mcc");
+            return false;
+        }
+        data->nrcelldu.mcc = strdup(object->valuestring);
+
+        object = cJSON_GetObjectItem(nrcelldu, "nrcelldu3gpp:mnc");
+        if(object == 0) {
+            log_error("not found: nrcelldu3gpp:mnc");
+            return false;
+        }
+        if(!cJSON_IsString(object)) {
+            log_error("failed type: nrcelldu3gpp:mnc");
+            return false;
+        }
+        data->nrcelldu.mnc = strdup(object->valuestring);
+
+        object = cJSON_GetObjectItem(nrcelldu, "nrcelldu3gpp:sd");
+        if(object == 0) {
+            log_error("not found: nrcelldu3gpp:sd");
+            return false;
+        }
+        if(!cJSON_IsNumber(object)) {
+            log_error("failed type: nrcelldu3gpp:sd");
+            return false;
+        }
+        data->nrcelldu.sd = object->valueint;
+
+        object = cJSON_GetObjectItem(nrcelldu, "nrcelldu3gpp:sst");
+        if(object == 0) {
+            log_error("not found: nrcelldu3gpp:sst");
+            return false;
+        }
+        if(!cJSON_IsNumber(object)) {
+            log_error("failed type: nrcelldu3gpp:sst");
+            return false;
+        }
+        data->nrcelldu.sst = object->valueint;
+
+        JSON_GET_NUMBER(return false, nrcelldu, "nrcelldu3gpp:ssbSubCarrierSpacing", data->nrcelldu.ssbSubCarrierSpacing);
+        JSON_GET_NUMBER(return false, nrcelldu, "nrcelldu3gpp:ssbPeriodicity", data->nrcelldu.ssbPeriodicity);
+        JSON_GET_NUMBER(return false, nrcelldu, "nrcelldu3gpp:ssbOffset", data->nrcelldu.ssbOffset);
+        JSON_GET_NUMBER(return false, nrcelldu, "nrcelldu3gpp:ssbDuration", data->nrcelldu.ssbDuration);
+
+        cJSON *additional = cJSON_GetObjectItem(cjson, "O1-Operational");
+        if(additional == 0) {
+            log_error("not found: O1-Operational");
+            return false;
+        }
+
+        object = cJSON_GetObjectItem(additional, "frame-type");
+        if(object == 0) {
+            log_error("not found: frame-type");
+            return false;
+        }
+        if(!cJSON_IsString(object)) {
+            log_error("failed type: frame-type");
+            return false;
+        }
+        data->additional_data.frameType = strdup(object->valuestring);
+
+        object = cJSON_GetObjectItem(additional, "band-number");
+        if(object == 0) {
+            log_error("not found: band-number");
+            return false;
+        }
+        if(!cJSON_IsNumber(object)) {
+            log_error("failed type: band-number");
+            return false;
+        }
+        data->additional_data.bandNumber = object->valueint;
+
+        object = cJSON_GetObjectItem(additional, "ues");
+        if(object == 0) {
+            log_error("not found: ues");
+            return false;
+        }
+
+        if(!cJSON_IsArray(object)) {
+            log_error("not array: ues");
+            return false;
+        }
+
+        data->additional_data.numUes = cJSON_GetArraySize(object);
+        data->additional_data.ues = (int *)malloc(data->additional_data.numUes * sizeof(int));
+        if(!data->additional_data.ues) {
+            log_error("malloc failed: ues");
+            return false;
+        }
+        for(int i = 0; i < data->additional_data.numUes; i++) {
+            cJSON *ue = cJSON_GetArrayItem(object, i);
+            if(ue == 0) {
+                log_error("not found: ues[i]");
+                return false;
+            }
+            if(!cJSON_IsNumber(ue)) {
+                log_error("failed type: ues[i]");
+                return false;
+            }
+            data->additional_data.ues[i] = ue->valueint;
+        }
+
+        object = cJSON_GetObjectItem(additional, "load");
+        if(object == 0) {
+            log_error("not found: load");
+            return false;
+        }
+        if(!cJSON_IsNumber(object)) {
+            log_error("failed type: load");
+            return false;
+        }
+        data->additional_data.load = object->valueint;
+
+        object = cJSON_GetObjectItem(additional, "ues-thp");
+        data->additional_data.ues_thp = (oai_ues_thp_t *)malloc(data->additional_data.numUes * sizeof(oai_ues_thp_t));
+        data->additional_data.ues_thp_unres = (oai_ues_thp_t *)malloc(data->additional_data.numUes * sizeof(oai_ues_thp_t));
+        if(!data->additional_data.ues_thp) {
+            log_error("malloc failed: ues_thp");
+            return false;
+        }
+        for(int i = 0; i < data->additional_data.numUes; i++) {
+            cJSON *thpUe = cJSON_GetArrayItem(object, i);
+            if(thpUe == 0) {
+                log_error("not found: thpUe");
+                return false;
+            }
+
+            cJSON *objectItem = cJSON_GetObjectItem(thpUe, "rnti");
+            if(!cJSON_IsNumber(objectItem)) {
+                log_error("failed type: rnti");
+                return false;
+            }
+            data->additional_data.ues_thp[i].rnti = objectItem->valueint;
+
+            objectItem = cJSON_GetObjectItem(thpUe, "dl");
+            if(!cJSON_IsNumber(objectItem)) {
+                log_error("failed type: dl");
+                return false;
+            }
+            data->additional_data.ues_thp[i].dl = objectItem->valueint;
+
+            objectItem = cJSON_GetObjectItem(thpUe, "ul");
+            if(!cJSON_IsNumber(objectItem)) {
+                log_error("failed type: ul");
+                return false;
+            }
+            data->additional_data.ues_thp[i].ul = objectItem->valueint;
+
+            objectItem = cJSON_GetObjectItem(thpUe, "unres_ul");
+            if(!cJSON_IsNumber(objectItem)) {
+                log_error("failed type: ul");
+                return false;
+            }
+            data->additional_data.ues_thp_unres[i].ul = objectItem->valueint;
+
+            objectItem = cJSON_GetObjectItem(thpUe, "unres_dl");
+            if(!cJSON_IsNumber(objectItem)) {
+                log_error("failed type: dl");
+                return false;
+            }
+            data->additional_data.ues_thp_unres[i].dl = objectItem->valueint;
+        }
+
+        object = cJSON_GetObjectItem(additional, "RlcPacketDropRateDl");
+        if(!cJSON_IsNumber(object)) {
+            log_error("failed type: RlcPacketDropRateDl");
+            return false;
+        }
+        data->additional_data.packetDropRateDl = object->valueint;
+
+    return true;
+}
+
 
 oai_data_t *oai_data_parse_json(const char *json, node_type_t nt) {
     cJSON *cjson = 0;
@@ -155,416 +636,25 @@ oai_data_t *oai_data_parse_json(const char *json, node_type_t nt) {
 
 
     if (NODE_HAS_DU(nt)) { //TODO
-    cJSON *bwp = cJSON_GetObjectItem(o1, "BWP");
-    if(bwp == 0) {
-        log_error("not found: BWP");
-        goto failed;
-    }
-
-    {
-        cJSON *bwp_dl = cJSON_GetObjectItem(bwp, "dl");
-        if(bwp_dl == 0) {
-            log_error("not found: dl");
+        if (!oai_data_parse_du_json(o1, data, object, cjson)) {
+            log_error("error in oai_data_parse_cucp_json()");
             goto failed;
         }
-
-        if(!cJSON_IsArray(bwp_dl)) {
-            log_error("bwp_dl not array");
-            goto failed;
-        }
-
-        cJSON *bwpElement = cJSON_GetArrayItem(bwp_dl, 0);
-
-        object = cJSON_GetObjectItem(bwpElement, "bwp3gpp:isInitialBwp");
-        if(object == 0) {
-            log_error("not found: bwp3gpp:isInitialBwp");
-            goto failed;
-        }
-        if(!cJSON_IsBool(object)) {
-            log_error("failed type: bwp3gpp:isInitialBwp");
-            goto failed;
-        }
-        data->bwp[0].isInitialBwp = cJSON_IsTrue(object);
-
-
-        object = cJSON_GetObjectItem(bwpElement, "bwp3gpp:numberOfRBs");
-        if(object == 0) {
-            log_error("not found: bwp3gpp:numberOfRBs");
-            goto failed;
-        }
-        if(!cJSON_IsNumber(object)) {
-            log_error("failed type: bwp3gpp:numberOfRBs");
-            goto failed;
-        }
-        data->bwp[0].numberOfRBs = object->valueint;
-
-
-        object = cJSON_GetObjectItem(bwpElement, "bwp3gpp:startRB");
-        if(object == 0) {
-            log_error("not found: bwp3gpp:startRB");
-            goto failed;
-        }
-        if(!cJSON_IsNumber(object)) {
-            log_error("failed type: bwp3gpp:startRB");
-            goto failed;
-        }
-        data->bwp[0].startRB = object->valueint;
-
-
-        object = cJSON_GetObjectItem(bwpElement, "bwp3gpp:subCarrierSpacing");
-        if(object == 0) {
-            log_error("not found: bwp3gpp:subCarrierSpacing");
-            goto failed;
-        }
-        if(!cJSON_IsNumber(object)) {
-            log_error("failed type: bwp3gpp:subCarrierSpacing");
-            goto failed;
-        }
-        switch(object->valueint) {
-            case 0:
-                data->bwp[0].subCarrierSpacing = 15;
-                break;
-
-            case 1:
-                data->bwp[0].subCarrierSpacing = 30;                
-                break;
-
-            case 2:
-                data->bwp[0].subCarrierSpacing = 60;
-                break;
-
-            case 3:
-                data->bwp[0].subCarrierSpacing = 120;
-                break;
-
-            default:
-                data->bwp[0].subCarrierSpacing = object->valueint;
-        }
-    }
-
-    {
-        cJSON *bwp_ul = cJSON_GetObjectItem(bwp, "ul");
-        if(bwp_ul == 0) {
-            log_error("not found: ul");
-            goto failed;
-        }
-
-        if(!cJSON_IsArray(bwp_ul)) {
-            log_error("bwp_ul not array");
-            goto failed;
-        }
-
-        cJSON *bwpElement = cJSON_GetArrayItem(bwp_ul, 0);
-
-        object = cJSON_GetObjectItem(bwpElement, "bwp3gpp:isInitialBwp");
-        if(object == 0) {
-            log_error("not found: bwp3gpp:isInitialBwp");
-            goto failed;
-        }
-        if(!cJSON_IsBool(object)) {
-            log_error("failed type: bwp3gpp:isInitialBwp");
-            goto failed;
-        }
-        data->bwp[1].isInitialBwp = cJSON_IsTrue(object);
-
-
-        object = cJSON_GetObjectItem(bwpElement, "bwp3gpp:numberOfRBs");
-        if(object == 0) {
-            log_error("not found: bwp3gpp:numberOfRBs");
-            goto failed;
-        }
-        if(!cJSON_IsNumber(object)) {
-            log_error("failed type: bwp3gpp:numberOfRBs");
-            goto failed;
-        }
-        data->bwp[1].numberOfRBs = object->valueint;
-
-
-        object = cJSON_GetObjectItem(bwpElement, "bwp3gpp:startRB");
-        if(object == 0) {
-            log_error("not found: bwp3gpp:startRB");
-            goto failed;
-        }
-        if(!cJSON_IsNumber(object)) {
-            log_error("failed type: bwp3gpp:startRB");
-            goto failed;
-        }
-        data->bwp[1].startRB = object->valueint;
-
-
-        object = cJSON_GetObjectItem(bwpElement, "bwp3gpp:subCarrierSpacing");
-        if(object == 0) {
-            log_error("not found: bwp3gpp:subCarrierSpacing");
-            goto failed;
-        }
-        if(!cJSON_IsNumber(object)) {
-            log_error("failed type: bwp3gpp:subCarrierSpacing");
-            goto failed;
-        }
-        switch(object->valueint) {
-            case 0:
-                data->bwp[1].subCarrierSpacing = 15;
-                break;
-
-            case 1:
-                data->bwp[1].subCarrierSpacing = 30;                
-                break;
-
-            case 2:
-                data->bwp[1].subCarrierSpacing = 60;
-                break;
-
-            case 3:
-                data->bwp[1].subCarrierSpacing = 120;
-                break;
-
-            default:
-                data->bwp[1].subCarrierSpacing = object->valueint;
-        }
-    }
-
-    cJSON *nrcelldu = cJSON_GetObjectItem(o1, "NRCELLDU");
-    if(nrcelldu == 0) {
-        log_error("not found: NRCELLDU");
-        goto failed;
-    }
-
-    object = cJSON_GetObjectItem(nrcelldu, "nrcelldu3gpp:ssbFrequency");
-    if(object == 0) {
-        log_error("not found: nrcelldu3gpp:ssbFrequency");
-        goto failed;
-    }
-    if(!cJSON_IsNumber(object)) {
-        log_error("failed type: nrcelldu3gpp:ssbFrequency");
-        goto failed;
-    }
-    data->nrcelldu.ssbFrequency = object->valueint;
-
-    object = cJSON_GetObjectItem(nrcelldu, "nrcelldu3gpp:arfcnDL");
-    if(object == 0) {
-        log_error("not found: nrcelldu3gpp:arfcnDL");
-        goto failed;
-    }
-    if(!cJSON_IsNumber(object)) {
-        log_error("failed type: nrcelldu3gpp:arfcnDL");
-        goto failed;
-    }
-    data->nrcelldu.arfcnDL = object->valueint;
-
-    object = cJSON_GetObjectItem(nrcelldu, "nrcelldu3gpp:bSChannelBwDL");
-    if(object == 0) {
-        log_error("not found: nrcelldu3gpp:bSChannelBwDL");
-        goto failed;
-    }
-    if(!cJSON_IsNumber(object)) {
-        log_error("failed type: nrcelldu3gpp:bSChannelBwDL");
-        goto failed;
-    }
-    data->nrcelldu.bSChannelBwDL = object->valueint;
-
-    object = cJSON_GetObjectItem(nrcelldu, "nrcelldu3gpp:arfcnUL");
-    if(object == 0) {
-        log_error("not found: nrcelldu3gpp:arfcnUL");
-        goto failed;
-    }
-    if(!cJSON_IsNumber(object)) {
-        log_error("failed type: nrcelldu3gpp:arfcnUL");
-        goto failed;
-    }
-    data->nrcelldu.arfcnUL = object->valueint;
-
-    object = cJSON_GetObjectItem(nrcelldu, "nrcelldu3gpp:bSChannelBwUL");
-    if(object == 0) {
-        log_error("not found: nrcelldu3gpp:bSChannelBwUL");
-        goto failed;
-    }
-    if(!cJSON_IsNumber(object)) {
-        log_error("failed type: nrcelldu3gpp:bSChannelBwUL");
-        goto failed;
-    }
-    data->nrcelldu.bSChannelBwUL = object->valueint;
-
-    object = cJSON_GetObjectItem(nrcelldu, "nrcelldu3gpp:nRPCI");
-    if(object == 0) {
-        log_error("not found: nrcelldu3gpp:nRPCI");
-        goto failed;
-    }
-    if(!cJSON_IsNumber(object)) {
-        log_error("failed type: nrcelldu3gpp:nRPCI");
-        goto failed;
-    }
-    data->nrcelldu.nRPCI = object->valueint;
-
-    object = cJSON_GetObjectItem(nrcelldu, "nrcelldu3gpp:nRTAC");
-    if(object == 0) {
-        log_error("not found: nrcelldu3gpp:nRTAC");
-        goto failed;
-    }
-    if(!cJSON_IsNumber(object)) {
-        log_error("failed type: nrcelldu3gpp:nRTAC");
-        goto failed;
-    }
-    data->nrcelldu.nRTAC = object->valueint;
-
-    object = cJSON_GetObjectItem(nrcelldu, "nrcelldu3gpp:mcc");
-    if(object == 0) {
-        log_error("not found: nrcelldu3gpp:mcc");
-        goto failed;
-    }
-    if(!cJSON_IsString(object)) {
-        log_error("failed type: nrcelldu3gpp:mcc");
-        goto failed;
-    }
-    data->nrcelldu.mcc = strdup(object->valuestring);
-
-    object = cJSON_GetObjectItem(nrcelldu, "nrcelldu3gpp:mnc");
-    if(object == 0) {
-        log_error("not found: nrcelldu3gpp:mnc");
-        goto failed;
-    }
-    if(!cJSON_IsString(object)) {
-        log_error("failed type: nrcelldu3gpp:mnc");
-        goto failed;
-    }
-    data->nrcelldu.mnc = strdup(object->valuestring);
-
-    object = cJSON_GetObjectItem(nrcelldu, "nrcelldu3gpp:sd");
-    if(object == 0) {
-        log_error("not found: nrcelldu3gpp:sd");
-        goto failed;
-    }
-    if(!cJSON_IsNumber(object)) {
-        log_error("failed type: nrcelldu3gpp:sd");
-        goto failed;
-    }
-    data->nrcelldu.sd = object->valueint;
-
-    object = cJSON_GetObjectItem(nrcelldu, "nrcelldu3gpp:sst");
-    if(object == 0) {
-        log_error("not found: nrcelldu3gpp:sst");
-        goto failed;
-    }
-    if(!cJSON_IsNumber(object)) {
-        log_error("failed type: nrcelldu3gpp:sst");
-        goto failed;
-    }
-    data->nrcelldu.sst = object->valueint;
-
-    JSON_GET_NUMBER(goto failed, nrcelldu, "nrcelldu3gpp:ssbSubCarrierSpacing", data->nrcelldu.ssbSubCarrierSpacing);
-    JSON_GET_NUMBER(goto failed, nrcelldu, "nrcelldu3gpp:ssbPeriodicity", data->nrcelldu.ssbPeriodicity);
-    JSON_GET_NUMBER(goto failed, nrcelldu, "nrcelldu3gpp:ssbOffset", data->nrcelldu.ssbOffset);
-    JSON_GET_NUMBER(goto failed, nrcelldu, "nrcelldu3gpp:ssbDuration", data->nrcelldu.ssbDuration);
-
-    cJSON *additional = cJSON_GetObjectItem(cjson, "O1-Operational");
-    if(additional == 0) {
-        log_error("not found: O1-Operational");
-        goto failed;
-    }
-    
-    object = cJSON_GetObjectItem(additional, "frame-type");
-    if(object == 0) {
-        log_error("not found: frame-type");
-        goto failed;
-    }
-    if(!cJSON_IsString(object)) {
-        log_error("failed type: frame-type");
-        goto failed;
-    }
-    data->additional_data.frameType = strdup(object->valuestring);
-
-    object = cJSON_GetObjectItem(additional, "band-number");
-    if(object == 0) {
-        log_error("not found: band-number");
-        goto failed;
-    }
-    if(!cJSON_IsNumber(object)) {
-        log_error("failed type: band-number");
-        goto failed;
-    }
-    data->additional_data.bandNumber = object->valueint;
-
-    object = cJSON_GetObjectItem(additional, "ues");
-    if(object == 0) {
-        log_error("not found: ues");
-        goto failed;
-    }
-
-    if(!cJSON_IsArray(object)) {
-        log_error("not array: ues");
-        goto failed;
-    }
-
-    data->additional_data.numUes = cJSON_GetArraySize(object);
-    data->additional_data.ues = (int *)malloc(data->additional_data.numUes * sizeof(int));
-    if(!data->additional_data.ues) {
-        log_error("malloc failed: ues");
-        goto failed;
-    }
-    for(int i = 0; i < data->additional_data.numUes; i++) {
-        cJSON *ue = cJSON_GetArrayItem(object, i);
-        if(ue == 0) {
-            log_error("not found: ues[i]");
-            goto failed;
-        }
-        if(!cJSON_IsNumber(ue)) {
-            log_error("failed type: ues[i]");
-            goto failed;
-        }
-        data->additional_data.ues[i] = ue->valueint;
-    }
-
-    object = cJSON_GetObjectItem(additional, "load");
-    if(object == 0) {
-        log_error("not found: load");
-        goto failed;
-    }
-    if(!cJSON_IsNumber(object)) {
-        log_error("failed type: load");
-        goto failed;
-    }
-    data->additional_data.load = object->valueint;
-
-    object = cJSON_GetObjectItem(additional, "ues-thp");
-    data->additional_data.ues_thp = (oai_ues_thp_t *)malloc(data->additional_data.numUes * sizeof(oai_ues_thp_t));
-    if(!data->additional_data.ues_thp) {
-        log_error("malloc failed: ues_thp");
-        goto failed;
-    }
-    for(int i = 0; i < data->additional_data.numUes; i++) {
-        cJSON *thpUe = cJSON_GetArrayItem(object, i);
-        if(thpUe == 0) {
-            log_error("not found: thpUe");
-            goto failed;
-        }
-
-        cJSON *objectItem = cJSON_GetObjectItem(thpUe, "rnti");
-        if(!cJSON_IsNumber(objectItem)) {
-            log_error("failed type: rnti");
-            goto failed;
-        }
-        data->additional_data.ues_thp[i].rnti = objectItem->valueint;
-
-        objectItem = cJSON_GetObjectItem(thpUe, "dl");
-        if(!cJSON_IsNumber(objectItem)) {
-            log_error("failed type: dl");
-            goto failed;
-        }
-        data->additional_data.ues_thp[i].dl = objectItem->valueint;
-
-        objectItem = cJSON_GetObjectItem(thpUe, "ul");
-        if(!cJSON_IsNumber(objectItem)) {
-            log_error("failed type: ul");
-            goto failed;
-        }
-        data->additional_data.ues_thp[i].ul = objectItem->valueint;
-    }
     }
 
     if (NODE_HAS_CUCP(nt)) {
-      if (!oai_data_parse_cucp_json(o1, data)) {
-        log_error("error in oai_data_parse_cucp_json()");
-        goto failed;
-      }
+        if (!oai_data_parse_cucp_json(o1, data)) {
+            log_error("error in oai_data_parse_cucp_json()");
+            goto failed;
+        }
+    }
+
+    if (NODE_HAS_CUUP(nt)) {
+        if (!oai_data_parse_cuup_json(o1, data)) {
+            log_error("error in oai_data_parse_cuup_json()");
+            goto failed;
+        }
+
     }
 
     cJSON_Delete(cjson);
@@ -633,7 +723,10 @@ void oai_data_print(const oai_data_t *data) {
         log(" - rnti[%d]: %d\n", i, data->additional_data.ues_thp[i].rnti);
         log(" - dl[%d]: %d\n", i, data->additional_data.ues_thp[i].dl);
         log(" - ul[%d]: %d\n", i, data->additional_data.ues_thp[i].ul);
+        log(" - unres_dl[%d]: %d\n", i, data->additional_data.ues_thp_unres[i].dl);
+        log(" - unres_ul[%d]: %d\n", i, data->additional_data.ues_thp_unres[i].ul);
     }
+    log("ADDITIONAL.packetDropRateDl: %d\n", data->additional_data.packetDropRateDl);
 
     log("\n");
 }
@@ -659,6 +752,9 @@ void oai_data_free(oai_data_t *data) {
 
     free(data->additional_data.ues_thp);
     data->additional_data.ues_thp = 0;
+
+    free(data->additional_data.ues_thp_unres);
+    data->additional_data.ues_thp_unres = 0;
 
     for (int i = 0; i < data->num_nrcellcu; ++i) {
       free(data->nrcellcu[i].mcc);

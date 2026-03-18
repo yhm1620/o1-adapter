@@ -274,11 +274,19 @@ int oai_data_feed(const oai_data_t *data, node_type_t nt) {
     }
 
     if (NODE_HAS_DU(nt)) {
+        long int pdcpsduvolumeul = data->additional_data.PdcpSduVolumeUl;
+        long int pdcpsduvolumedl = data->additional_data.PdcpSduVolumeDl;
+        long int pdcppduvolumeul = data->additional_data.PdcpPduVolumeUl;
+        long int pdcppduvolumedl = data->additional_data.PdcpPduVolumeDl;
         long int ue_thp_dl = 0;
         long int ue_thp_ul = 0;
+        long int ue_thp_unres_dl = 0;
+        long int ue_thp_unres_ul = 0;
         for(int i = 0; i < data->additional_data.numUes; i++) {
             ue_thp_dl += data->additional_data.ues_thp[i].dl;
             ue_thp_ul += data->additional_data.ues_thp[i].ul;
+            ue_thp_unres_dl += data->additional_data.ues_thp_unres[i].dl;
+            ue_thp_unres_ul += data->additional_data.ues_thp_unres[i].ul;
         }
 
         pm_data_t pm_data = {
@@ -286,6 +294,44 @@ int oai_data_feed(const oai_data_t *data, node_type_t nt) {
             .load = data->additional_data.load,
             .ue_thp_dl_sum = ue_thp_dl,
             .ue_thp_ul_sum = ue_thp_ul,
+            .ue_thp_unres_dl_sum = ue_thp_unres_dl,
+            .ue_thp_unres_ul_sum = ue_thp_unres_ul,
+            .pdcp_sdu_volume_ul = pdcpsduvolumeul,
+            .pdcp_sdu_volume_dl = pdcpsduvolumedl,
+            .pdcp_pdu_volume_ul = pdcppduvolumeul,
+            .pdcp_pdu_volume_dl = pdcppduvolumedl,
+        };
+
+        rc = pm_data_feed(&pm_data);
+        if(rc) {
+            log_error("pm_data_feed failed");
+            goto failure;
+        }
+
+        alarms_data_t alarms_data = {
+            .load = data->additional_data.load,
+        };
+
+        rc = alarms_data_feed(&alarms_data);
+        if(rc) {
+            log_error("alarms_data_feed failed");
+            goto failure;
+        }
+    }
+
+    if (NODE_HAS_CUUP(nt)) {
+        long int pdcpsduvolumeul = data->additional_data.PdcpSduVolumeUl;
+        long int pdcpsduvolumedl = data->additional_data.PdcpSduVolumeDl;
+        long int pdcppduvolumeul = data->additional_data.PdcpPduVolumeUl;
+        long int pdcppduvolumedl = data->additional_data.PdcpPduVolumeDl;
+
+        pm_data_t pm_data = {
+            .numUes = data->additional_data.numUes,
+            .load = data->additional_data.load,
+            .pdcp_sdu_volume_ul = pdcpsduvolumeul,
+            .pdcp_sdu_volume_dl = pdcpsduvolumedl,
+            .pdcp_pdu_volume_ul = pdcppduvolumeul,
+            .pdcp_pdu_volume_dl = pdcppduvolumedl,
         };
 
         rc = pm_data_feed(&pm_data);
