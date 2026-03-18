@@ -27,6 +27,8 @@
 #include "common/log.h"
 #include "netconf_session.h"
 #include "telnet/telnet.h"
+#include "pm_data/pm_data.h";
+
 
 #include <sysrepo.h>
 #include <libyang/libyang.h>
@@ -49,6 +51,9 @@ static const char *NPNIDENTITYLIST_XPATH = 0;
 static const char *ALARMLIST_XPATH = 0;
 static const char **ALARM_XPATH = 0;
 static const char **ALARM_XPATH_OPER = 0;
+
+static const char *COMMONMEASUREMENT_XPATH = 0;
+static const char *PERFMETRICJOBSGRP_XPATH = 0;
 
 static const char *NRSECTORCARRIER_XPATH = 0;
 
@@ -83,6 +88,10 @@ int netconf_data_init(const config_t *config) {
     NPNIDENTITYLIST_XPATH = 0;
     ALARM_XPATH = 0;
     ALARM_XPATH_OPER = 0;
+
+    PERFMETRICJOBSGRP_XPATH = 0;
+    COMMONMEASUREMENT_XPATH = 0;
+
 
     NRSECTORCARRIER_XPATH = 0;
 
@@ -215,6 +224,42 @@ static int netconf_data_update_perf_du(int *k_op) {
     (*k_op)++;
 
     STRDUP_OR_FAIL(return 1, values_operational[*k_op], "DRB.MaxActiveUeUl");
+    ASPRINTF_OR_FAIL(return 1, &xpath_operational[*k_op], "%s/attributes/SupportedPerfMetricGroups/performanceMetrics", MANAGED_ELEMENT_XPATH_OPER);
+    (*k_op)++;
+
+    STRDUP_OR_FAIL(return 1, values_operational[*k_op], "DRB.UeUnresVolUl");
+    ASPRINTF_OR_FAIL(return 1, &xpath_operational[*k_op], "%s/attributes/SupportedPerfMetricGroups/performanceMetrics", MANAGED_ELEMENT_XPATH_OPER);
+    (*k_op)++;
+
+    STRDUP_OR_FAIL(return 1, values_operational[*k_op], "DRB.UeUnresVolDl");
+    ASPRINTF_OR_FAIL(return 1, &xpath_operational[*k_op], "%s/attributes/SupportedPerfMetricGroups/performanceMetrics", MANAGED_ELEMENT_XPATH_OPER);
+    (*k_op)++;
+
+    STRDUP_OR_FAIL(return 1, values_operational[*k_op], "RRU.PrbTotDl");
+    ASPRINTF_OR_FAIL(return 1, &xpath_operational[*k_op], "%s/attributes/SupportedPerfMetricGroups/performanceMetrics", MANAGED_ELEMENT_XPATH_OPER);
+    (*k_op)++;
+
+    STRDUP_OR_FAIL(return 1, values_operational[*k_op], "DRB.RlcPacketDropRateDl");
+    ASPRINTF_OR_FAIL(return 1, &xpath_operational[*k_op], "%s/attributes/SupportedPerfMetricGroups/performanceMetrics", MANAGED_ELEMENT_XPATH_OPER);
+    (*k_op)++;
+
+    return 0;
+}
+
+static int netconf_data_update_perf_cuup(int *k_op) {
+    STRDUP_OR_FAIL(return 1, values_operational[*k_op], "DRB.PdcpSduVolumeUl");
+    ASPRINTF_OR_FAIL(return 1, &xpath_operational[*k_op], "%s/attributes/SupportedPerfMetricGroups/performanceMetrics", MANAGED_ELEMENT_XPATH_OPER);
+    (*k_op)++;
+
+    STRDUP_OR_FAIL(return 1, values_operational[*k_op], "DRB.PdcpSduVolumeDl");
+    ASPRINTF_OR_FAIL(return 1, &xpath_operational[*k_op], "%s/attributes/SupportedPerfMetricGroups/performanceMetrics", MANAGED_ELEMENT_XPATH_OPER);
+    (*k_op)++;
+
+    STRDUP_OR_FAIL(return 1, values_operational[*k_op], "DRB.PdcpPduVolumeUl");
+    ASPRINTF_OR_FAIL(return 1, &xpath_operational[*k_op], "%s/attributes/SupportedPerfMetricGroups/performanceMetrics", MANAGED_ELEMENT_XPATH_OPER);
+    (*k_op)++;
+
+    STRDUP_OR_FAIL(return 1, values_operational[*k_op], "DRB.PdcpPduVolumeDl");
     ASPRINTF_OR_FAIL(return 1, &xpath_operational[*k_op], "%s/attributes/SupportedPerfMetricGroups/performanceMetrics", MANAGED_ELEMENT_XPATH_OPER);
     (*k_op)++;
 
@@ -601,6 +646,36 @@ static int netconf_data_update_cucp(int *k_run, const oai_data_t *oai) {
     return 0;
 }
 
+void updatePerformanceMetricsNames(){
+    sr_data_t *data = NULL;
+    int p_counter = 5;
+    if(PERFMETRICJOBSGRP_XPATH){
+        int rc = sr_get_data(netconf_session_running, PERFMETRICJOBSGRP_XPATH, 0, 0, 0, &data);
+        if (rc != SR_ERR_OK) {
+            return rc;
+        }
+        struct lyd_node *managed_element = data->tree;
+        struct lyd_node_inner *managed_element_inner = (struct lyd_node_inner *)managed_element;
+        struct lyd_node *first_child = managed_element_inner->child;
+        struct lyd_node *perfmetricjob = first_child->next;
+        struct lyd_node_inner *perfmetricjob_inner = (struct lyd_node_inner *)perfmetricjob;
+        struct lyd_node *attributes = perfmetricjob_inner->child->next;
+        struct lyd_node_inner *attributes_inner = (struct lyd_node_inner *)attributes;
+        struct lyd_node_inner *attribute = attributes_inner->child;
+        int i =0;
+        while(attribute->next){
+            if(strcmp(attribute->schema->name, "performanceMetrics") == 0){
+                performanceMetricsNames[i] = lyd_get_value(attribute);
+                i++;
+            }
+            attribute = attribute->next;
+        }
+        for(i; i<MAXMETRICS;i++){
+            performanceMetricsNames[i] = NULL;
+        }
+    };
+}
+
 int netconf_data_update_full(const oai_data_t *oai, node_type_t nt) {
     int rc = 0;
 
@@ -644,7 +719,11 @@ int netconf_data_update_full(const oai_data_t *oai, node_type_t nt) {
     NRCELLDU_XPATH = 0;
     NPNIDENTITYLIST_XPATH = 0;
     ALARMLIST_XPATH = 0;
-    
+
+    PERFMETRICJOBSGRP_XPATH = 0;
+    COMMONMEASUREMENT_XPATH = 0;
+
+
     NRSECTORCARRIER_XPATH = 0;
 
     NRCELLCU_XPATH = 0;
@@ -656,6 +735,25 @@ int netconf_data_update_full(const oai_data_t *oai, node_type_t nt) {
     ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "/_3gpp-common-managed-element:ManagedElement[id='ManagedElement=%s']", netconf_config->info.node_id);
     MANAGED_ELEMENT_XPATH = xpath_running[k_running];
     k_running++;
+
+    ASPRINTF_OR_FAIL(return 1, &xpath_running[k_running], "%s/PerfMetricJob[id='ManagedElement=%s']", MANAGED_ELEMENT_XPATH, netconf_config->info.node_id);
+    PERFMETRICJOBSGRP_XPATH = xpath_running[k_running];
+    k_running++;
+
+
+        STRDUP_OR_FAIL(return 1, values_running[k_running], "1");
+        ASPRINTF_OR_FAIL(return 1, &xpath_running[k_running], "%s/attributes/granularityPeriod", PERFMETRICJOBSGRP_XPATH);
+        k_running++;
+
+
+        STRDUP_OR_FAIL(return 1, values_running[k_running], "DRB.MeanActiveUeDl");
+        ASPRINTF_OR_FAIL(return 1, &xpath_running[k_running], "%s/attributes/performanceMetrics", PERFMETRICJOBSGRP_XPATH);
+        k_running++;
+
+
+        STRDUP_OR_FAIL(return 1, values_running[k_running], "5");
+        ASPRINTF_OR_FAIL(return 1, &xpath_running[k_running], "%s/attributes/fileReportingPeriod", PERFMETRICJOBSGRP_XPATH);
+        k_running++;
 
     ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "/_3gpp-common-managed-element:ManagedElement[id='ManagedElement=%s']", netconf_config->info.node_id);
     MANAGED_ELEMENT_XPATH_OPER = xpath_operational[k_operational];
@@ -694,6 +792,11 @@ int netconf_data_update_full(const oai_data_t *oai, node_type_t nt) {
 
             if (NODE_HAS_DU(nt) && netconf_data_update_perf_du(&k_operational) != 0) {
                 log_error("netconf_data_update_perf_du() failed"); \
+                goto failure;
+            }
+
+            if (NODE_HAS_CUUP(nt) && netconf_data_update_perf_cuup(&k_operational) != 0) {
+                log_error("netconf_data_update_perf_cuup() failed"); \
                 goto failure;
             }
 
@@ -1621,30 +1724,79 @@ static int netconf_data_edit_callback(sr_session_ctx_t *session, uint32_t sub_id
         char *invalidEditReason = 0;
         int bSChannelBwDL = -1;
         int bSChannelBwUL = -1;
+        int granularityPeriod = -1;
+        int fileReportingPeriod = -1;
+
+
+
+        int count = 0;
+        while(performanceMetricsNames[count]!=NULL){
+            count++;
+        }
 
         while ((rc = sr_get_change_next(session, it, &oper, &old_value, &new_value)) == SR_ERR_OK) {
-            if(oper != SR_OP_MODIFIED) {
-                invalidEdit = 1;
-                invalidEditReason = strdup("invalid operation (only MODIFY enabled)");
-                goto checkInvalidEdit;
-            }
+
 
             // here we can develop more complete xpath instead of "bSChannelBwDL" if needed
-            if(strstr(new_value->xpath, "bSChannelBwDL")) {
-                bSChannelBwDL = new_value->data.uint16_val;
+
+
+            if(oper == SR_OP_MODIFIED){
+                if(strstr(new_value->xpath, "bSChannelBwDL")) {
+                    bSChannelBwDL = new_value->data.uint16_val;
+                }
+                else if(strstr(new_value->xpath, "bSChannelBwUL")) {
+                    bSChannelBwUL = new_value->data.uint16_val;
+                }
+                else if(strstr(new_value->xpath, "granularityPeriod")){
+                    granularityPeriod = new_value->data.uint16_val;
+                }
+                else if(strstr(new_value->xpath, "fileReportingPeriod")){
+                    fileReportingPeriod = new_value->data.uint16_val;
+                }
             }
-            else if(strstr(new_value->xpath, "bSChannelBwUL")) {
-                bSChannelBwUL = new_value->data.uint16_val;
+            else if(oper == SR_OP_CREATED){
+                if(strstr(new_value->xpath, "performanceMetrics")){
+                    if(count<MAXMETRICS){
+                        performanceMetricsNames[count] = strdup(new_value->data.string_val);
+                        count++;
+                    }
+                }
+            }
+            else if(oper == SR_OP_DELETED){
+                if(strstr(old_value->xpath, "performanceMetrics")){
+                    char *deleted_metric = old_value->data.string_val;
+                    for(int i=0; i<count; i++){
+                        if(strcmp(performanceMetricsNames[i], deleted_metric) == 0){
+                            for(int j=i; j<count-1; j++){
+                                performanceMetricsNames[j] = performanceMetricsNames[j+1];
+                            }
+                            performanceMetricsNames[count-1]=NULL;
+                            break;
+                        }
+                    }
+                }
+                else if(strstr(old_value->xpath, "granularityPeriod")){
+                    granularityPeriod = old_value->data.uint16_val;
+                }
+                else if(strstr(old_value->xpath, "fileReportingPeriod")){
+                    fileReportingPeriod = old_value->data.uint16_val;
+                }
             }
             else {
                 invalidEdit = 1;
                 invalidEditReason = strdup(new_value->xpath);
             }
 
-            sr_free_val(old_value);
-            old_value = 0;
-            sr_free_val(new_value);
-            new_value = 0;
+            if(old_value){
+                sr_free_val(old_value);
+                old_value = 0;
+            }
+            if(new_value){
+                sr_free_val(new_value);
+                new_value = 0;
+            }
+
+
 
 checkInvalidEdit:
             if(invalidEdit) {
