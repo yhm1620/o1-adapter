@@ -70,6 +70,13 @@ typedef struct pm_write_data {
     int loadAvg;
     long int ue_thp_dl;
     long int ue_thp_ul;
+    long int ue_thp_unres_dl;
+    long int ue_thp_unres_ul;
+    long int pdcp_sdu_volume_ul;
+    long int pdcp_sdu_volume_dl;
+    long int pdcp_pdu_volume_ul;
+    long int pdcp_pdu_volume_dl;
+    long int packetDropRateDl;
     char **performanceMetricsNames;
     int performanceMetricsValues[MAXMETRICS];
 } pm_write_data_t;
@@ -168,6 +175,8 @@ void pm_data_loop() {
         int loadAvgAccum = 0;
         long int ue_thp_dl_accum = 0;
         long int ue_thp_ul_accum = 0;
+        long int ue_thp_unres_dl_accum = 0;
+        long int ue_thp_unres_ul_accum = 0;
 
         for(int i = 0; i < pm_data_accumulator_len; i++) {
             meanActiveUeAccum += pm_data_accumulator[i].numUes;
@@ -178,11 +187,15 @@ void pm_data_loop() {
 
             ue_thp_dl_accum += pm_data_accumulator[i].ue_thp_dl_sum;
             ue_thp_ul_accum += pm_data_accumulator[i].ue_thp_ul_sum;
+            ue_thp_unres_dl_accum += pm_data_accumulator[i].ue_thp_unres_dl_sum;
+            ue_thp_unres_ul_accum += pm_data_accumulator[i].ue_thp_unres_ul_sum;
         }
         int meanActiveUe = meanActiveUeAccum / pm_data_accumulator_len;
         int loadAvg = loadAvgAccum / pm_data_accumulator_len;
         long int ue_thp_dl = ue_thp_dl_accum / pm_data_accumulator_len;
         long int ue_thp_ul = ue_thp_ul_accum / pm_data_accumulator_len;
+        long int ue_thp_unres_dl = ue_thp_unres_dl_accum / pm_data_accumulator_len;
+        long int ue_thp_unres_ul = ue_thp_unres_ul_accum / pm_data_accumulator_len;
 
         struct tm *ptm = gmtime(&pm_data_start_time);
         if(ptm == 0) {
@@ -224,6 +237,13 @@ void pm_data_loop() {
             .loadAvg = loadAvg,
             .ue_thp_dl = ue_thp_dl,
             .ue_thp_ul = ue_thp_ul,
+            .ue_thp_unres_dl = ue_thp_unres_dl,
+            .ue_thp_unres_ul = ue_thp_unres_ul,
+            .pdcp_sdu_volume_dl = pm_data_accumulator->pdcp_sdu_volume_dl,
+            .pdcp_sdu_volume_ul = pm_data_accumulator->pdcp_sdu_volume_ul,
+            .pdcp_pdu_volume_dl = pm_data_accumulator->pdcp_pdu_volume_dl,
+            .pdcp_pdu_volume_ul = pm_data_accumulator->pdcp_pdu_volume_ul,
+            .packetDropRateDl = pm_data_accumulator->packetDropRateDl,
             .performanceMetricsNames = performanceMetricsNames,
             .performanceMetricsValues = {*performanceMetricsValues},
         };
@@ -365,8 +385,15 @@ static int pm_data_write(pm_write_data_t *data) {
     char load_avg_str[8];
     char ue_thp_dl_str[10];
     char ue_thp_ul_str[10];
+    char ue_thp_unres_dl_str[10];
+    char ue_thp_unres_ul_str[10];
+    char pdcp_sdu_volume_ul[32];
+    char pdcp_sdu_volume_dl[32];
+    char pdcp_pdu_volume_ul[32];
+    char pdcp_pdu_volume_dl[32];
+    char packetDropRateDl[32];
 
-    char performance_metric_values[MAXMETRICS][sizeof(int)];
+    char performance_metric_values[MAXMETRICS][sizeof(long)];
     for (int i = 0; i < MAXMETRICS; i++){
         strcpy(performance_metric_values[i], "-1");
     }
@@ -377,31 +404,58 @@ static int pm_data_write(pm_write_data_t *data) {
     sprintf(load_avg_str, "%d", data->loadAvg);
     sprintf(ue_thp_dl_str, "%ld", data->ue_thp_dl);
     sprintf(ue_thp_ul_str, "%ld", data->ue_thp_ul);
+    sprintf(ue_thp_unres_dl_str, "%ld", data->ue_thp_unres_dl);
+    sprintf(ue_thp_unres_ul_str, "%ld", data->ue_thp_unres_ul);
+    sprintf(pdcp_sdu_volume_ul, "%ld", data->pdcp_sdu_volume_ul);
+    sprintf(pdcp_sdu_volume_dl, "%ld", data->pdcp_sdu_volume_dl);
+    sprintf(pdcp_pdu_volume_ul, "%ld", data->pdcp_pdu_volume_ul);
+    sprintf(pdcp_pdu_volume_dl, "%ld", data->pdcp_pdu_volume_dl);
+    sprintf(packetDropRateDl, "%ld", data->packetDropRateDl);
 
     for(int i=1; i<=MAXMETRICS; i++){
         sprintf(performance_metric_values[i], "%d", performanceMetricsValues[i]);
     }
 
 
-   char replacement[1024] = "";
-    char temp_buffer[128];
+    char replacement[1024] = "";
+        char temp_buffer[128];
     int i=0;
     while(performanceMetricsNames[i] != NULL){
-        if(performanceMetricsNames[i+1] != NULL){
-            if(strcmp(performanceMetricsNames[i], "mean-active-ue")==0){
-                strcpy(performance_metric_values[i], mean_active_ue_str);
-            } else if (strcmp(performanceMetricsNames[i], "max-active-ue")==0){
-                strcpy(performance_metric_values[i], max_active_ue_str);
-            } else if (strcmp(performanceMetricsNames[i], "load-avg")==0){
-                strcpy(performance_metric_values[i], load_avg_str);
-            } else if (strcmp(performanceMetricsNames[i], "ue-thp-dl")==0){
-                strcpy(performance_metric_values[i], ue_thp_dl_str);
-            } else if (strcmp(performanceMetricsNames[i], "ue-thp-ul")==0){
-                strcpy(performance_metric_values[i], ue_thp_ul_str);
-            }
-            snprintf(temp_buffer, sizeof(temp_buffer),"			<measType p=\"%d\">%s</measType>\n", i, performanceMetricsNames[i]);
+
+        if(strcmp(performanceMetricsNames[i], "DRB.MeanActiveUeDl")==0){
+            strcpy(performance_metric_values[i], mean_active_ue_str);
+        } else if (strcmp(performanceMetricsNames[i], "DRB.MaxActiveUeDl")==0){
+            strcpy(performance_metric_values[i], max_active_ue_str);
+        } else if(strcmp(performanceMetricsNames[i], "DRB.MeanActiveUeUl")==0){
+            strcpy(performance_metric_values[i], mean_active_ue_str);
+        } else if (strcmp(performanceMetricsNames[i], "DRB.MaxActiveUeUl")==0){
+            strcpy(performance_metric_values[i], max_active_ue_str);
+        } else if (strcmp(performanceMetricsNames[i], "RRU.PrbTotDl")==0){
+            strcpy(performance_metric_values[i], load_avg_str);
+        } else if (strcmp(performanceMetricsNames[i], "DRB.UEThpDl")==0){
+            strcpy(performance_metric_values[i], ue_thp_dl_str);
+        } else if (strcmp(performanceMetricsNames[i], "DRB.UEThpUl")==0){
+            strcpy(performance_metric_values[i], ue_thp_ul_str);
+        } else if (strcmp(performanceMetricsNames[i], "DRB.UEUnresVolUl")==0){
+            strcpy(performance_metric_values[i], ue_thp_unres_ul_str);
+        }else if (strcmp(performanceMetricsNames[i], "DRB.UEUnresVolDl")==0){
+            strcpy(performance_metric_values[i], ue_thp_unres_dl_str);
+        } else if (strcmp(performanceMetricsNames[i], "DRB.PdcpSduVolumeUl")==0){
+            strcpy(performance_metric_values[i], pdcp_sdu_volume_ul);
+        } else if (strcmp(performanceMetricsNames[i], "DRB.PdcpSduVolumeDl")==0){
+            strcpy(performance_metric_values[i], pdcp_sdu_volume_dl);
+        }else if (strcmp(performanceMetricsNames[i], "DRB.PdcpPduVolumeUl")==0){
+            strcpy(performance_metric_values[i], pdcp_pdu_volume_ul);
+        } else if (strcmp(performanceMetricsNames[i], "DRB.PdcpPduVolumeDl")==0){
+            strcpy(performance_metric_values[i], pdcp_pdu_volume_dl);
+        } else if (strcmp(performanceMetricsNames[i], "DRB.RlcPacketDropRateDl")==0){
+            strcpy(performance_metric_values[i], packetDropRateDl);
+        }
+
+        if(performanceMetricsNames[i+1] != NULL) {
+            snprintf(temp_buffer, sizeof(temp_buffer),"			<measType p=\"%d\">%s</measType>\n", i+1, performanceMetricsNames[i]);
         } else {
-            snprintf(temp_buffer, sizeof(temp_buffer),"			<measType p=\"%d\">%s</measType>", i, performanceMetricsNames[i]);
+            snprintf(temp_buffer, sizeof(temp_buffer),"			<measType p=\"%d\">%s</measType>", i+1, performanceMetricsNames[i]);
         }
         strcat(replacement, temp_buffer);
         i++;
@@ -428,9 +482,9 @@ static int pm_data_write(pm_write_data_t *data) {
     char replacement2[1024] = "";
     for(int j=1; j<=i;j++){
         if(j != i){
-            snprintf(temp_buffer, sizeof(temp_buffer),"				<r p=\"%d\">%s</r>\n", j, performance_metric_values[j]);
+            snprintf(temp_buffer, sizeof(temp_buffer),"				<r p=\"%d\">%s</r>\n", j, performance_metric_values[j-1]);
         } else {
-            snprintf(temp_buffer, sizeof(temp_buffer),"				<r p=\"%d\">%s</r>", j, performance_metric_values[j]);
+            snprintf(temp_buffer, sizeof(temp_buffer),"				<r p=\"%d\">%s</r>", j, performance_metric_values[j-1]);
         }
         strcat(replacement2, temp_buffer);
     }
