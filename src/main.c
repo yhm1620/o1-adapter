@@ -24,6 +24,7 @@
 #include <stdio.h>
 
 // own includes
+#include "node_type.h"
 #include "alarms/alarms.h"
 #include "common/config.h"
 #include "common/log.h"
@@ -44,6 +45,7 @@ void telnet_on_data(const char *data) {
 int main(int argc, char **argv) {
     int rc = 0;
     config_t *config = 0;
+    node_type_t nt = NODE_TYPE_DU;
 
     log_init();
     log("binary size is %lu bytes", get_file_size(argv[0]));
@@ -70,10 +72,19 @@ int main(int argc, char **argv) {
 
                 log("overriding config file from arguments: %s", config_file);
             }
+            else if(strcmp(argv[i], "--cu-cp") == 0)
+                nt = NODE_TYPE_CUCP;
+            else if(strcmp(argv[i], "--du") == 0)
+                nt = NODE_TYPE_DU;
+            else if(strcmp(argv[i], "--gNB") == 0)
+                nt = NODE_TYPE_gNB;
             else if(strcmp(argv[i], "--help") == 0) {
                 printf("OAI-NETCONF adapter:\n");
                 printf(" --help                         displays help\n");
                 printf(" -c/--config [config_file]      changes default config file path\n");
+                printf(" --cu-cp                        run as o1-adapter-cu-cp\n");
+                printf(" --du                           run as o1-adapter-du (default)\n");
+                printf(" --gNB                          run as o1-adapter-gNB\n");
                 exit(0);
             }
             else {
@@ -85,7 +96,7 @@ int main(int argc, char **argv) {
     
     // configuration init
     log("initializing config from %s", config_file);
-    rc = config_init(config_file);
+    rc = config_init(config_file, nt);
     if(rc) {
         log_error("config error");
         goto failure;
@@ -173,14 +184,14 @@ int main(int argc, char **argv) {
                 log_error("telnet_get_o1_stats() failed")
                 break;
             }
-            oai_data_t *oai_data = oai_data_parse_json(json);
+            oai_data_t *oai_data = oai_data_parse_json(json, nt);
             free(json);
             if(oai_data == 0) {
                 log_error("oai_data_parse_json() failed")
                 break;
             }
 
-            rc = oai_data_feed(oai_data);
+            rc = oai_data_feed(oai_data, nt);
             if(rc != 0) {
                 log_error("oai_data_feed() error");
                 break;

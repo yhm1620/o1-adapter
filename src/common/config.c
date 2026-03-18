@@ -29,11 +29,25 @@
 #include <stdlib.h>
 #include <string.h>
 
+#define JSON_GET_NUMBER(OBJ, PATH, VAR) \
+  do { \
+    cJSON *object = cJSON_GetObjectItem(OBJ, PATH); \
+    if (object == 0) { \
+      log_error("not found: " PATH); \
+      goto failure; \
+    } \
+    if (!cJSON_IsNumber(object)) { \
+        log_error("failed type: " PATH); \
+        goto failure; \
+    } \
+    VAR = object->valueint; \
+  } while (0)
+
 static config_t config = {0};
 static int config_ready = 0;
 int log_level;
 
-int config_init(const char *filename) {
+int config_init(const char *filename, node_type_t nt) {
     char *fcontent = 0;
     cJSON *cjson = 0;
     
@@ -392,6 +406,9 @@ int config_init(const char *filename) {
     }
     config.info.gnb_du_id = object->valueint;
 
+    if (NODE_HAS_CUCP(nt))
+      JSON_GET_NUMBER(top, "gnb-cu-id", config.info.gnb_cu_id);
+
     object = cJSON_GetObjectItem(top, "cell-local-id");
     if(object == 0) {
         log_error("config json parser error: cell-local-id");
@@ -604,6 +621,7 @@ config_t *config_get() {
     c->telnet.port = config.telnet.port;
 
     c->info.gnb_du_id = config.info.gnb_du_id;
+    c->info.gnb_cu_id = config.info.gnb_cu_id;
     c->info.cell_local_id = config.info.cell_local_id;
     c->info.node_id = strdup(config.info.node_id);
     if(c->info.node_id == 0) {
@@ -731,6 +749,7 @@ void config_print(const config_t *cconfig) {
     log("- telnet.host: %s", cconfig->telnet.host);
     log("- telnet.port: %d", cconfig->telnet.port);
     log("- info.gnb_du_id: %d", cconfig->info.gnb_du_id);
+    log("- info.gnb_cu_id: %d", cconfig->info.gnb_cu_id);
     log("- info.cell_local_id: %d", cconfig->info.cell_local_id);
     log("- info.node_id: %s", cconfig->info.node_id);
     log("- info.location_name: %s", cconfig->info.location_name);

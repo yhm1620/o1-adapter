@@ -30,7 +30,7 @@ int netconf_data_init(const config_t *config);
 int netconf_data_alarms_init(const alarm_t **alarms);
 int netconf_data_free();
 
-int netconf_data_update_full(const oai_data_t *oai);
+int netconf_data_update_full(const oai_data_t *oai, node_type_t nt);
 int netconf_data_update_bwp_dl(const oai_data_t *oai);
 int netconf_data_update_bwp_ul(const oai_data_t *oai);
 int netconf_data_update_nrcelldu(const oai_data_t *oai);
