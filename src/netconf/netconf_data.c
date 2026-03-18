@@ -162,9 +162,9 @@ int netconf_data_free() {
     NRCELLDU_XPATH = 0;
     NPNIDENTITYLIST_XPATH = 0;
     ALARMLIST_XPATH = 0;
-    
+
     NRSECTORCARRIER_XPATH = 0;
- 
+
     NRCELLCU_XPATH = 0;
     NRFREQRELATION_XPATH = 0;
     GNBCUCP_FUNCTION_XPATH = 0;
@@ -660,7 +660,7 @@ int netconf_data_update_full(const oai_data_t *oai, node_type_t nt) {
     ASPRINTF_OR_FAIL(goto failure, &xpath_operational[k_operational], "/_3gpp-common-managed-element:ManagedElement[id='ManagedElement=%s']", netconf_config->info.node_id);
     MANAGED_ELEMENT_XPATH_OPER = xpath_operational[k_operational];
     k_operational++;
-        
+
         STRDUP_OR_FAIL(goto failure, values_running[k_running], "1");
         ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/priorityLabel", MANAGED_ELEMENT_XPATH);
         k_running++;
@@ -854,7 +854,7 @@ failure:
     ALARMLIST_XPATH = 0;
 
     NRSECTORCARRIER_XPATH = 0 ;
-    
+
     rc = netconf_data_unregister_callbacks();
     if(rc != 0) {
         log_error("netconf_data_unregister_callbacks");
@@ -891,7 +891,7 @@ int netconf_data_update_bwp_dl(const oai_data_t *oai) {
         }
         k_running++;
     }
-    
+
     if(k_running >= MAX_XPATH_ENTRIES) {
         log_error("BWP_DOWNLINK_XPATH not found among running xpaths");
         goto failure;
@@ -1016,7 +1016,7 @@ int netconf_data_update_bwp_ul(const oai_data_t *oai) {
         }
         k_running++;
     }
-    
+
     if(k_running >= MAX_XPATH_ENTRIES) {
         log_error("BWP_UPLINK_XPATH not found among running xpaths");
         goto failure;
@@ -1141,7 +1141,7 @@ int netconf_data_update_nrcelldu(const oai_data_t *oai) {
         }
         k_running++;
     }
-    
+
     if(k_running >= MAX_XPATH_ENTRIES) {
         log_error("NRCELLDU_XPATH not found among running xpaths");
         goto failure;
@@ -1292,7 +1292,7 @@ int netconf_data_update_nrcelldu(const oai_data_t *oai) {
         ASPRINTF_OR_FAIL(goto failure, &values_running[k_running], "Tuf=Jy,H:u=|");  //checkAL
         ASPRINTF_OR_FAIL(goto failure, &xpath_running[k_running], "%s/attributes/aggressorSetRef", NRCELLDU_XPATH);
         k_running++;
-    
+
     for (int i = start_k_running; i < stop_k_running; i++) {
         if(xpath_running[i]) {
             log("[runn] populating %s with %s.. ", xpath_running[i], values_running[i]);
@@ -1376,7 +1376,7 @@ int netconf_data_update_alarm(const alarm_t *alarm, int notification_id) {
         }
         k_running++;
     }
-    
+
     if(k_running >= MAX_XPATH_ENTRIES) {
         log_error("ALARM_XPATH[i] not found among running xpaths");
         goto failure;
@@ -1430,7 +1430,7 @@ int netconf_data_update_alarm(const alarm_t *alarm, int notification_id) {
         }
         k_operational++;
     }
-    
+
     if(k_operational >= MAX_XPATH_ENTRIES) {
         log_error("ALARM_XPATH_OPER[i] not found among operational xpaths");
         goto failure;
@@ -1592,7 +1592,7 @@ static int netconf_data_edit_callback(sr_session_ctx_t *session, uint32_t sub_id
     (void)sub_id;
     (void)request_id;
     (void)private_data;
-    
+
     int rc = SR_ERR_OK;
 
     sr_change_iter_t *it = 0;
@@ -1609,7 +1609,7 @@ static int netconf_data_edit_callback(sr_session_ctx_t *session, uint32_t sub_id
         asprintf(&change_path, "/%s:*//.", module_name);
     }
 
-        
+
     if(event == SR_EV_CHANGE) {
         rc = sr_get_changes_iter(session, change_path, &it);
         if (rc != SR_ERR_OK) {
@@ -1702,7 +1702,7 @@ failed:
         sr_free_val(new_value);
     }
 
-    
+
     return SR_ERR_INTERNAL;
 
 failed_validation:
@@ -1716,7 +1716,7 @@ failed_validation:
     if(new_value) {
         sr_free_val(new_value);
     }
-    
+
     return SR_ERR_VALIDATION_FAILED;
 }
 

@@ -166,7 +166,7 @@ void pm_data_loop() {
         int loadAvg = loadAvgAccum / pm_data_accumulator_len;
         long int ue_thp_dl = ue_thp_dl_accum / pm_data_accumulator_len;
         long int ue_thp_ul = ue_thp_ul_accum / pm_data_accumulator_len;
-        
+
         struct tm *ptm = gmtime(&pm_data_start_time);
         if(ptm == 0) {
             log_error("gmtime error");
@@ -214,7 +214,7 @@ void pm_data_loop() {
             log_error("pm_data_write error");
             goto failure_loop;
         }
-        
+
         // cleanup
         pm_data_start_time = timestamp;
         pm_data_accumulator_len = 0;
@@ -289,7 +289,7 @@ static int pm_data_write(pm_write_data_t *data) {
         goto failure;
     }
     sprintf(start_time_full, "%04d-%02d-%02dT%02d:%02d:%02d+00:00", ptm->tm_year + 1900, ptm->tm_mon + 1, ptm->tm_mday, ptm->tm_hour, ptm->tm_min, ptm->tm_sec);
-    
+
     timestamp = (time_t *)&(data->end_time);
     ptm = gmtime(timestamp);
     if(ptm == 0) {
@@ -297,7 +297,7 @@ static int pm_data_write(pm_write_data_t *data) {
         goto failure;
     }
     sprintf(end_time_full, "%04d-%02d-%02dT%02d:%02d:%02d+00:00", ptm->tm_year + 1900, ptm->tm_mon + 1, ptm->tm_mday, ptm->tm_hour, ptm->tm_min, ptm->tm_sec);
-    
+
     const char *suspect = "";
     if((data->end_time - data->start_time) < pm_data_feed_log_period) {
         suspect = "<suspect>true</suspect>";
@@ -370,6 +370,7 @@ static int pm_data_write(pm_write_data_t *data) {
         log_error("str_replace_inplace() failed");
         goto failure;
     }
+
 
     char gnb_du_id[16];
     sprintf(gnb_du_id, "%d", pm_data_config->info.gnb_du_id);

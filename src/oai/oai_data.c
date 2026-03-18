@@ -99,7 +99,7 @@ oai_data_t *oai_data_parse_json(const char *json, node_type_t nt) {
     }
 
     memset(data, 0, sizeof(oai_data_t));
-    
+
     cJSON *object;
 
     cjson = cJSON_Parse(json);
@@ -119,7 +119,7 @@ oai_data_t *oai_data_parse_json(const char *json, node_type_t nt) {
         log_error("not found: device");
         goto failed;
     }
-    
+
     object = cJSON_GetObjectItem(device, "gnbId");
     if(object == 0) {
         log_error("not found: gnbId");
@@ -634,7 +634,7 @@ void oai_data_print(const oai_data_t *data) {
         log(" - dl[%d]: %d\n", i, data->additional_data.ues_thp[i].dl);
         log(" - ul[%d]: %d\n", i, data->additional_data.ues_thp[i].ul);
     }
-    
+
     log("\n");
 }
 
@@ -644,16 +644,16 @@ void oai_data_free(oai_data_t *data) {
     data->nrcelldu.mcc = 0;
     free(data->nrcelldu.mnc);
     data->nrcelldu.mnc = 0;
-        
+
     free(data->device_data.gnbName);
     data->device_data.gnbName = 0;
     free(data->device_data.vendor);
     data->device_data.vendor = 0;
 
-    
+
     free(data->additional_data.frameType);
     data->additional_data.frameType = 0;
-    
+
     free(data->additional_data.ues);
     data->additional_data.ues = 0;
 
