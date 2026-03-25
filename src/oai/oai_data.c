@@ -139,6 +139,10 @@ bool oai_data_parse_cuup_json(cJSON *obj, oai_data_t *data) {
     return true;
 }
 
+bool oai_data_parse_flexric_json(cJSON *obj, oai_data_t *data) {
+    return 1;
+}
+
 bool oai_data_parse_du_json(cJSON *o1, oai_data_t *data, cJSON *object, cJSON *cjson) {
     cJSON *bwp = cJSON_GetObjectItem(o1, "BWP");
         if(bwp == 0) {
@@ -601,27 +605,51 @@ oai_data_t *oai_data_parse_json(const char *json, node_type_t nt) {
         goto failed;
     }
 
-    object = cJSON_GetObjectItem(device, "gnbId");
-    if(object == 0) {
-        log_error("not found: gnbId");
-        goto failed;
-    }
-    if(!cJSON_IsNumber(object)) {
-        log_error("failed type: gnbId");
-        goto failed;
-    }
-    data->device_data.gnbId = object->valueint;
+    if(!NODE_HAS_FLEXRIC(nt)){
+        object = cJSON_GetObjectItem(device, "gnbId");
+        if(object == 0) {
+            log_error("not found: gnbId");
+            goto failed;
+        }
+        if(!cJSON_IsNumber(object)) {
+            log_error("failed type: gnbId");
+            goto failed;
+        }
+        data->device_data.gnbId = object->valueint;
 
-    object = cJSON_GetObjectItem(device, "gnbName");
-    if(object == 0) {
-        log_error("not found: gnbName");
-        goto failed;
+        object = cJSON_GetObjectItem(device, "gnbName");
+        if(object == 0) {
+            log_error("not found: gnbName");
+            goto failed;
+        }
+        if(!cJSON_IsString(object)) {
+            log_error("failed type: gnbName");
+            goto failed;
+        }
+        data->device_data.gnbName = strdup(object->valuestring);
+    } else {
+        object = cJSON_GetObjectItem(device, "flexricId");
+        if(object == 0) {
+            log_error("not found: flexricId");
+            goto failed;
+        }
+        if(!cJSON_IsNumber(object)) {
+            log_error("failed type: flexricId");
+            goto failed;
+        }
+        data->device_data.gnbId = object->valueint;
+
+        object = cJSON_GetObjectItem(device, "flexricName");
+        if(object == 0) {
+            log_error("not found: flexricName");
+            goto failed;
+        }
+        if(!cJSON_IsString(object)) {
+            log_error("failed type: flexricName");
+            goto failed;
+        }
+        data->device_data.gnbName = strdup(object->valuestring);
     }
-    if(!cJSON_IsString(object)) {
-        log_error("failed type: gnbName");
-        goto failed;
-    }
-    data->device_data.gnbName = strdup(object->valuestring);
 
     object = cJSON_GetObjectItem(device, "vendor");
     if(object == 0) {
@@ -654,7 +682,13 @@ oai_data_t *oai_data_parse_json(const char *json, node_type_t nt) {
             log_error("error in oai_data_parse_cuup_json()");
             goto failed;
         }
+    }
 
+    if (NODE_HAS_FLEXRIC(nt)) {
+        if (!oai_data_parse_flexric_json(o1, data)) {
+            log_error("error in oai_data_parse_flexric_json()");
+            goto failed;
+        }
     }
 
     cJSON_Delete(cjson);

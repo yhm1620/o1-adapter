@@ -61,8 +61,10 @@ typedef struct oai_additional_data {
 typedef struct oai_config_data {
     int gnbId;
     char *gnbName;
+    char *flexricName;
     char *vendor;
     int gnb_cu_Id;
+    int flexricId;
 } oai_device_data_t;
 
 typedef struct oai_bwp_data {

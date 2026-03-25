@@ -365,6 +365,21 @@ int oai_data_feed(const oai_data_t *data, node_type_t nt) {
         */
     }
 
+    if (NODE_HAS_FLEXRIC(nt)) {
+        /* TODO */
+      /*
+        alarms_data_t alarms_data = {
+           .num_du = data->additional_data.num_dus,
+        };
+
+        rc = alarms_data_feed(&alarms_data);
+        if(rc) {
+            log_error("alarms_data_feed failed");
+            goto failure;
+        }
+        */
+    }
+
     free(pm_data_info.vendor);
     free(ves_info.managed_element_id);
     free(ves_info.vendor);

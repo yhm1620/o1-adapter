@@ -50,7 +50,7 @@ int log_level;
 int config_init(const char *filename) {
     char *fcontent = 0;
     cJSON *cjson = 0;
-    
+
     fcontent = file_read_content(filename);
     if(fcontent == 0) {
         log_error("config file error");
@@ -426,6 +426,8 @@ int config_init(const char *filename) {
         config.info.node_type = NODE_TYPE_CUUP;
     else if (strcasecmp(strobject, "du") == 0)
         config.info.node_type = NODE_TYPE_DU;
+    else if (strcasecmp(strobject, "flexric") == 0)
+        config.info.node_type = NODE_TYPE_FLEXRIC;
     else {
         log_error("unrecognized unit type %s", strobject);
         goto failure;
@@ -621,7 +623,7 @@ config_t *config_get() {
     c->alarms.internal_connection_lost_timeout = config.alarms.internal_connection_lost_timeout;
     c->alarms.load_downlink_exceeded_warning_threshold = config.alarms.load_downlink_exceeded_warning_threshold;
     c->alarms.load_downlink_exceeded_warning_timeout = config.alarms.load_downlink_exceeded_warning_timeout;
-    
+
     c->telnet.host = strdup(config.telnet.host);
     if(c->telnet.host == 0) {
         log_error("telnet.host failed");
@@ -698,7 +700,7 @@ void config_free(config_t *cconfig) {
     cconfig->ves.username = 0;
     free(cconfig->ves.password);
     cconfig->ves.password = 0;
-    
+
     free(cconfig->telnet.host);
     cconfig->telnet.host = 0;
 
