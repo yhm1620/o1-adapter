@@ -66,7 +66,9 @@ declare special_files=(
     "_3gpp-nr-nrm-gnbcuupfunction.yang"
     "_3gpp-nr-nrm-gnbdufunction.yang"
     "_3gpp-nr-nrm-nrsectorcarrier.yang"
+    "_3gpp-nr-nrm-nrcellcu.yang"
     "_3gpp-nr-nrm-nrcelldu.yang"
+    "_3gpp-nr-nrm-nrfreqrelation.yang"
 )
 
 for file in "${special_files[@]}"

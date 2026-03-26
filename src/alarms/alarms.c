@@ -77,10 +77,12 @@ int alarms_init(const config_t *config) {
         goto failed;
     }
 
-    asprintf(&alarm_load_downlink_exceeded_warning.object_instance, "ManagedElement=%s,GNBDUFunction=%d,NRCellDU=0", alarms_config->info.node_id, alarms_config->info.gnb_du_id);
-    if(alarm_load_downlink_exceeded_warning.object_instance == 0) {
-        log_error("asprintf failed");
-        goto failed;
+    if (NODE_HAS_DU(config->info.node_type)) {
+        asprintf(&alarm_load_downlink_exceeded_warning.object_instance, "ManagedElement=%s,GNBDUFunction=%d,NRCellDU=0", alarms_config->info.node_id, alarms_config->info.gnb_du_id);
+        if(alarm_load_downlink_exceeded_warning.object_instance == 0) {
+            log_error("asprintf failed");
+            goto failed;
+        }
     }
 
     rc = netconf_data_alarms_init(alarms);
@@ -249,6 +251,11 @@ void alarms_loop() {
 
     alarm_t **alarm = (alarm_t **)alarms;
     while(*alarm) {
+        if (!(*alarm)->object_instance) {
+            // no object instance => not announced => skip it
+            alarm++;
+            continue;
+        }
         switch((*alarm)->state) {
             case ALARM_STATE_CLEAR:
                 if((*alarm)->timeout == 0) {

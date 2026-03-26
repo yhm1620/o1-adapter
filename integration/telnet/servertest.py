@@ -58,7 +58,11 @@ o1_stats_template = """{
       "nrcelldu3gpp:mcc": "208",
       "nrcelldu3gpp:mnc": "95",
       "nrcelldu3gpp:sd": 16777215,
-      "nrcelldu3gpp:sst": 1
+      "nrcelldu3gpp:sst": 1,
+      "nrcelldu3gpp:ssbSubCarrierSpacing": 30,
+      "nrcelldu3gpp:ssbPeriodicity": 20,
+      "nrcelldu3gpp:ssbOffset": 10,
+      "nrcelldu3gpp:ssbDuration": 1
     },
     "device": {
       "gnbId": 3584,

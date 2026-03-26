@@ -1,16 +1,10 @@
-**Open Air Interface O1-Adapter**
+**OpenAirInterface O1-Adapter**
 
 **Table of Contents**
 
 [[_TOC_]]
 
 ## Introduction
-
- "open air interface" refers to two related concepts in the telecommunications world:
-
-1. **OpenAirInterface (OAI):** This is a specific software platform developed by EURECOM, a European research institute. OAI is an open-source implementation of the LTE and 5G standards, allowing anyone to access, modify, and use the software for research and development purposes. It serves as a valuable tool for fostering innovation in mobile communication technologies.
-
-2. **Open RAN Interface:** In a broader sense, "open air interface" can also refer to the general concept of open interfaces within the Open Radio Access Network (Open RAN) architecture. An Open RAN disaggregates the traditional cellular network infrastructure, allowing different vendors to supply various components like radios and baseband units. This approach fosters competition and innovation but requires standardized interfaces for these components to interoperate seamlessly.
 
 The O1 Interface, as described previously, is a crucial example of such an open interface within the Open RAN architecture.
 
@@ -59,6 +53,31 @@ oai-adapters repo-root
  - *build.adapter.sh*: build adapter script
  - *start-adapter.sh*: start/stop adapter
  - *Makefile*: Execute build/integration tasks (GNU Make)
+
+## TLS Support
+
+Netopeer server is handled by the entrypoint script `./docker/scripts/adapter_entrypoint.sh` and the client and server certificates already exist in the `./docker/tls/` repository. Currently it supports both TLSv1.2 and TLSv1.3.
+
+If you would like to use your own certificates then you need to make changes in
+`./docker/tls/tls_keystore.xml` and `./docker/tls/tls_truststore.xml` with server and client certificate.
+
+The client certificates are here --> `docker/tls_certs/client.crt` and `docker/tls_certs/client.key`
+
+Command to test tls client:
+
+```
+#tls1.2
+openssl s_client -connect 127.0.0.1:6513 -tls1_2 -cert docker/tls/tls_certs/client.crt -key docker/tls/tls_certs/client.key
+#tls1.3
+openssl s_client -connect 127.0.0.1:6513 -tls1_3 -cert docker/tls/tls_certs/client.crt -key docker/tls/tls_certs/client.key
+```
+
+The good output will result in CONNECTED, whereas the bad output because of key mismatch can be like below 
+
+```
+error setting private key
+40F7842362710000:error:05800074:x509 certificate routines:X509_check_private_key:key values mismatch:../crypto/x509/x509_cmp.c:405:
+```
 
 See chapter development for more detailed structure.
 
@@ -112,13 +131,13 @@ The groups of information are
     * or number of active UEs for PM Data recording MeanActiveUeDl, MeanActiveUeUl, MaxActiveUeUl and MaxActiveUeDl
   * Alarm notifications, like connection state to OAI Telnet interface.
 
-See for more details: [OAI getlab telneto1](https://gitlab.eurecom.fr/oai/openairinterface5g/-/blob/telnet-o1/common/utils/telnetsrv/DOC/telneto1.md)
+See for more details: [OAI getlab telneto1](https://gitlab.eurecom.fr/oai/openairinterface5g/-/blob/develop/common/utils/telnetsrv/DOC/telneto1.md)
 
 ### Mapping
 
 #### Telnet to NETCONF Mapping
 
-|Name  | Categ.    | JsonType | Description                                                |
+|Name  | Category.    | JsonType | Description                                                |
 | -- | -- | -- | -- |
 | softmodem-o1adapter-connected| alarm|string| Softmodem connection state, Identifier:  node-id \\ Managed by o1-adapter. Reporting status of telnet tcp connection, CLEAR if connection up, MINOR of connection down|
 | [dl:bwp3gpp:isInitialBwp](https://forge.3gpp.org/rep/sa5/MnS/-/blob/Rel-18/yang-models/_3gpp-nr-nrm-bwp.yang#L54) | config | boolean| Telnet type/yangtype: true/INITAL  false/OTHER [type IsInitialBwp](https://forge.3gpp.org/rep/sa5/MnS/-/blob/Rel-18/yang-models/_3gpp-nr-nrm-bwp.yang#L35)|
@@ -561,7 +580,7 @@ The server is 100% compliant to the NETCONF protocol and should be able to excha
 
 ## System Integration and Testing (SIT)
 
-System and integration testing verify that the individual software components work together seamlessly as a whole system. 
+System and integration testing verify that the individual software components work together seamlessly as a whole system.
 
 It can be also used as template for demo setups.
 
@@ -571,23 +590,23 @@ Please refer to [integration/README.md](integration/README.md)
 
 ### References
 
-  * [1] OpenAirInterface license: https://openairinterface.org/legal/oai-license-model/
-  * [2] OpenAirInterface git: https://gitlab.eurecom.fr/oai/openairinterface5g
-  * [3] O-RAN-SC license: https://docs.o-ran-sc.org/en/latest/license.html
-  * [4] O-RAN-SC Architecture: https://docs.o-ran-sc.org/en/e-release/architecture/architecture.html
-  * [5] libyang source code and documentation: https://github.com/CESNET/libyang.git
-  * [6] sysrepo source code and documentation: https://github.com/sysrepo/sysrepo.git
-  * [7] libnetconf2 source code and documentation: https://github.com/CESNET/libnetconf2.git
-  * [8] netopeer2 source code and documentation: https://github.com/CESNET/netopeer2.git
-  * [9] curl/libcurl source code and documentation: https://github.com/curl/curl.git
-  * [10] cJSON source code and documentation: https://github.com/DaveGamble/cJSON.git
-  * [11] libtelnet source code and documentation: https://github.com/seanmiddleditch/libtelnet.git
-  * [12] O-RAN Alliance: https://www.o-ran.org/
-  * [13] ONAP Home: https://www.onap.org/
-  * [14] IETF RFC6241 NETCONF: https://datatracker.ietf.org/doc/html/rfc6241
-  * [15] IETF RFC6020 YANG: https://datatracker.ietf.org/doc/html/rfc6020
-  * [16] ONAP VES: https://wiki.onap.org/display/DW/VES+7.1
-  * [17] OpenAirInterface: https://openairinterface.org/
+  - [1] OpenAirInterface license: https://openairinterface.org/legal/oai-license-model/
+  - [2] OpenAirInterface git: https://gitlab.eurecom.fr/oai/openairinterface5g
+  - [3] O-RAN-SC license: https://docs.o-ran-sc.org/en/latest/license.html
+  - [4] O-RAN-SC Architecture: https://docs.o-ran-sc.org/en/e-release/architecture/architecture.html
+  - [5] libyang source code and documentation: https://github.com/CESNET/libyang.git
+  - [6] sysrepo source code and documentation: https://github.com/sysrepo/sysrepo.git
+  - [7] libnetconf2 source code and documentation: https://github.com/CESNET/libnetconf2.git
+  - [8] netopeer2 source code and documentation: https://github.com/CESNET/netopeer2.git
+  - [9] curl/libcurl source code and documentation: https://github.com/curl/curl.git
+  - [10] cJSON source code and documentation: https://github.com/DaveGamble/cJSON.git
+  - [11] libtelnet source code and documentation: https://github.com/seanmiddleditch/libtelnet.git
+  - [12] O-RAN Alliance: https://www.o-ran.org/
+  - [13] ONAP Home: https://www.onap.org/
+  - [14] IETF RFC6241 NETCONF: https://datatracker.ietf.org/doc/html/rfc6241
+  - [15] IETF RFC6020 YANG: https://datatracker.ietf.org/doc/html/rfc6020
+  - [16] ONAP VES: https://wiki.onap.org/display/DW/VES+7.1
+  - [17] OpenAirInterface: https://openairinterface.org/
 
 ### Terms
 

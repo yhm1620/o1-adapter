@@ -24,6 +24,7 @@
 #include <stdio.h>
 
 // own includes
+#include "node_type.h"
 #include "alarms/alarms.h"
 #include "common/config.h"
 #include "common/log.h"
@@ -98,6 +99,7 @@ int main(int argc, char **argv) {
     }
 
     config_print(config);
+    node_type_t nt = config->info.node_type;
 
     log("initializing telnet client...");
     rc = telnet_local_init();
@@ -173,14 +175,14 @@ int main(int argc, char **argv) {
                 log_error("telnet_get_o1_stats() failed")
                 break;
             }
-            oai_data_t *oai_data = oai_data_parse_json(json);
+            oai_data_t *oai_data = oai_data_parse_json(json, nt);
             free(json);
             if(oai_data == 0) {
                 log_error("oai_data_parse_json() failed")
                 break;
             }
 
-            rc = oai_data_feed(oai_data);
+            rc = oai_data_feed(oai_data, nt);
             if(rc != 0) {
                 log_error("oai_data_feed() error");
                 break;
