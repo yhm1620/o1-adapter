@@ -71,6 +71,8 @@ typedef struct alarms_data {
     int num_du;
     int load;
     bool correct_data;
+    bool correct_configuration;
+    bool pm_supported;
 } alarms_data_t;
 
 int alarms_init(const config_t *config);

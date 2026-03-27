@@ -23,49 +23,15 @@
 
 #define _GNU_SOURCE
 
-#include "alarms.h"
 #include "common/log.h"
 #include "ves/ves.h"
 #include "netconf/netconf_data.h"
 #include <string.h>
 #include <stdlib.h>
+#include "alarm_types.h"
 
 static int alarm_raise(alarm_t *alarm);
 static int alarm_clear(alarm_t *alarm);
-
-static alarm_t alarm_internal_connection_loss = {
-    .alarm = "internalConnectionLoss",
-    .severity = ALARM_SEVERITY_MAJOR,
-    .type = ALARM_TYPE_COMMUNICATIONS_ALARM,
-    .object_instance = 0,
-    .state = ALARM_STATE_CLEARED,
-    .timeout = 0,
-};
-
-static alarm_t alarm_load_downlink_exceeded_warning = {
-    .alarm = "loadDownlinkExceededWarning",
-    .severity = ALARM_SEVERITY_WARNING,
-    .type = ALARM_TYPE_EQUIPMENT_ALARM,
-    .object_instance = 0,
-    .state = ALARM_STATE_CLEARED,
-    .timeout = 0,
-};
-
-static alarm_t alarm_wrong_data = {
-    .alarm = "wrongDataSent",
-    .severity = ALARM_SEVERITY_MAJOR,
-    .type = ALARM_TYPE_PROCESSING_ERROR_ALARM,
-    .object_instance = 0,
-    .state = ALARM_STATE_CLEARED,
-    .timeout = 0,
-};
-
-static const alarm_t *alarms[] = {
-    &alarm_internal_connection_loss,
-    &alarm_load_downlink_exceeded_warning,
-    &alarm_wrong_data,
-    0
-};
 
 static const config_t *alarms_config = 0;
 static int alarm_notification_id = 1;
@@ -91,7 +57,19 @@ int alarms_init(const config_t *config) {
     if(alarm_wrong_data.object_instance == 0) {
         log_error("asprintf failed");
         goto failed;
-    }z
+    }
+
+    asprintf(&alarm_wrong_configuration.object_instance, "ManagedElement=%s", alarms_config->info.node_id);
+    if(alarm_wrong_data.object_instance == 0) {
+        log_error("asprintf failed");
+        goto failed;
+    }
+
+    asprintf(&alarm_pm_not_supported.object_instance, "ManagedElement=%s", alarms_config->info.node_id);
+    if(alarm_wrong_data.object_instance == 0) {
+        log_error("asprintf failed");
+        goto failed;
+    }
 
     if (NODE_HAS_DU(config->info.node_type)) {
         asprintf(&alarm_load_downlink_exceeded_warning.object_instance, "ManagedElement=%s,GNBDUFunction=%d,NRCellDU=0", alarms_config->info.node_id, alarms_config->info.gnb_du_id);
@@ -226,6 +204,44 @@ void alarms_on_telnet_disconnected() {
     }
     else if(alarm_internal_connection_loss.state == ALARM_STATE_CLEAR) {
         alarm_internal_connection_loss.state = ALARM_STATE_RAISED;
+    }
+}
+
+void alarms_pm_configuration(const alarms_data_t *alarms_data) {
+    log_error("Wrong PM configuration used");
+    if(!alarms_data->correct_configuration){
+        if(alarm_wrong_configuration.state == ALARM_STATE_CLEARED) {
+            alarm_wrong_configuration.state = ALARM_STATE_RAISE;
+        }
+        else if(alarm_wrong_configuration.state == ALARM_STATE_CLEAR) {
+            alarm_wrong_configuration.state = ALARM_STATE_RAISED;
+        }
+    } else {
+        if(alarm_wrong_configuration.state == ALARM_STATE_RAISED) {
+            alarm_wrong_configuration.state = ALARM_STATE_CLEAR;
+        }
+        else if(alarm_wrong_configuration.state == ALARM_STATE_RAISE) {
+            alarm_wrong_configuration.state = ALARM_STATE_CLEARED;
+        }
+    }
+}
+
+void alarms_pm_not_supported(const alarms_data_t *alarms_data) {
+    log_error("Some PM are not supported");
+    if(!alarms_data->pm_supported){
+        if(alarm_pm_not_supported.state == ALARM_STATE_CLEARED) {
+            alarm_pm_not_supported.state = ALARM_STATE_RAISE;
+        }
+        else if(alarm_pm_not_supported.state == ALARM_STATE_CLEAR) {
+            alarm_pm_not_supported.state = ALARM_STATE_RAISED;
+        }
+    } else {
+        if(alarm_pm_not_supported.state == ALARM_STATE_RAISED) {
+            alarm_pm_not_supported.state = ALARM_STATE_CLEAR;
+        }
+        else if(alarm_pm_not_supported.state == ALARM_STATE_RAISE) {
+            alarm_pm_not_supported.state = ALARM_STATE_CLEARED;
+        }
     }
 }
 

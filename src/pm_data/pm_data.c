@@ -420,37 +420,60 @@ static int pm_data_write(pm_write_data_t *data) {
     char replacement[1024] = "";
         char temp_buffer[128];
     int i=0;
+    node_type_t nt = pm_data_config->info.node_type;
+    alarms_data_t alarms_data = {
+        .correct_configuration = true,
+        .pm_supported = true,
+    };
     while(performanceMetricsNames[i] != NULL){
 
         if(strcmp(performanceMetricsNames[i], "DRB.MeanActiveUeDl")==0){
-            strcpy(performance_metric_values[i], mean_active_ue_str);
+            if(NODE_HAS_DU(nt)) strcpy(performance_metric_values[i], mean_active_ue_str);
+            else alarms_data.correct_configuration = false;
         } else if (strcmp(performanceMetricsNames[i], "DRB.MaxActiveUeDl")==0){
-            strcpy(performance_metric_values[i], max_active_ue_str);
+            if(NODE_HAS_DU(nt)) strcpy(performance_metric_values[i], max_active_ue_str);
+            else alarms_data.correct_configuration = false;
         } else if(strcmp(performanceMetricsNames[i], "DRB.MeanActiveUeUl")==0){
-            strcpy(performance_metric_values[i], mean_active_ue_str);
+            if(NODE_HAS_DU(nt)) strcpy(performance_metric_values[i], mean_active_ue_str);
+            else alarms_data.correct_configuration = false;
         } else if (strcmp(performanceMetricsNames[i], "DRB.MaxActiveUeUl")==0){
-            strcpy(performance_metric_values[i], max_active_ue_str);
+            if(NODE_HAS_DU(nt)) strcpy(performance_metric_values[i], max_active_ue_str);
+            else alarms_data.correct_configuration = false;
         } else if (strcmp(performanceMetricsNames[i], "RRU.PrbTotDl")==0){
-            strcpy(performance_metric_values[i], load_avg_str);
+            if(NODE_HAS_DU(nt)) strcpy(performance_metric_values[i], load_avg_str);
+            else alarms_data.correct_configuration = false;
         } else if (strcmp(performanceMetricsNames[i], "DRB.UEThpDl")==0){
-            strcpy(performance_metric_values[i], ue_thp_dl_str);
+            if(NODE_HAS_DU(nt)) strcpy(performance_metric_values[i], ue_thp_dl_str);
+            else alarms_data.correct_configuration = false;
         } else if (strcmp(performanceMetricsNames[i], "DRB.UEThpUl")==0){
-            strcpy(performance_metric_values[i], ue_thp_ul_str);
+            if(NODE_HAS_DU(nt)) strcpy(performance_metric_values[i], ue_thp_ul_str);
+            else alarms_data.correct_configuration = false;
         } else if (strcmp(performanceMetricsNames[i], "DRB.UEUnresVolUl")==0){
-            strcpy(performance_metric_values[i], ue_thp_unres_ul_str);
+            if(NODE_HAS_DU(nt)) strcpy(performance_metric_values[i], ue_thp_unres_ul_str);
+            else alarms_data.correct_configuration = false;
         }else if (strcmp(performanceMetricsNames[i], "DRB.UEUnresVolDl")==0){
-            strcpy(performance_metric_values[i], ue_thp_unres_dl_str);
+            if(NODE_HAS_DU(nt)) strcpy(performance_metric_values[i], ue_thp_unres_dl_str);
+            else alarms_data.correct_configuration = false;
         } else if (strcmp(performanceMetricsNames[i], "DRB.PdcpSduVolumeUl")==0){
-            strcpy(performance_metric_values[i], pdcp_sdu_volume_ul);
+            if(NODE_HAS_CUUP(nt)) strcpy(performance_metric_values[i], pdcp_sdu_volume_ul);
+            else alarms_data.correct_configuration = false;
         } else if (strcmp(performanceMetricsNames[i], "DRB.PdcpSduVolumeDl")==0){
-            strcpy(performance_metric_values[i], pdcp_sdu_volume_dl);
+            if(NODE_HAS_CUUP(nt)) strcpy(performance_metric_values[i], pdcp_sdu_volume_dl);
+            else alarms_data.correct_configuration = false;
         }else if (strcmp(performanceMetricsNames[i], "DRB.PdcpPduVolumeUl")==0){
-            strcpy(performance_metric_values[i], pdcp_pdu_volume_ul);
+            if(NODE_HAS_CUUP(nt)) strcpy(performance_metric_values[i], pdcp_pdu_volume_ul);
+            else alarms_data.correct_configuration = false;
         } else if (strcmp(performanceMetricsNames[i], "DRB.PdcpPduVolumeDl")==0){
-            strcpy(performance_metric_values[i], pdcp_pdu_volume_dl);
+            if(NODE_HAS_CUUP(nt)) strcpy(performance_metric_values[i], pdcp_pdu_volume_dl);
+            else alarms_data.correct_configuration = false;
         } else if (strcmp(performanceMetricsNames[i], "DRB.RlcPacketDropRateDl")==0){
-            strcpy(performance_metric_values[i], packetDropRateDl);
+            if(NODE_HAS_DU(nt)) strcpy(performance_metric_values[i], packetDropRateDl);
+            else alarms_data.correct_configuration = false;
+        } else {
+            alarms_data.pm_supported = false;
         }
+
+
 
         if(performanceMetricsNames[i+1] != NULL) {
             snprintf(temp_buffer, sizeof(temp_buffer),"			<measType p=\"%d\">%s</measType>\n", i+1, performanceMetricsNames[i]);
@@ -461,6 +484,8 @@ static int pm_data_write(pm_write_data_t *data) {
         i++;
     }
 
+    int rc = alarms_pm_not_supported(&alarms_data);
+    int rc2 = alarms_pm_configuration(&alarms_data);
 
     char gnb_du_id[16];
     sprintf(gnb_du_id, "%d", pm_data_config->info.gnb_du_id);
