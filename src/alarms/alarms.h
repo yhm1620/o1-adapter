@@ -70,6 +70,7 @@ typedef struct alarm {
 typedef struct alarms_data {
     int num_du;
     int load;
+    bool correct_data;
 } alarms_data_t;
 
 int alarms_init(const config_t *config);

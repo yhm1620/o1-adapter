@@ -312,6 +312,7 @@ int oai_data_feed(const oai_data_t *data, node_type_t nt) {
 
         alarms_data_t alarms_data = {
             .load = data->additional_data.load,
+            .correct_data = true,
         };
 
         rc = alarms_data_feed(&alarms_data);

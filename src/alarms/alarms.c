@@ -51,9 +51,19 @@ static alarm_t alarm_load_downlink_exceeded_warning = {
     .timeout = 0,
 };
 
+static alarm_t alarm_wrong_data = {
+    .alarm = "wrongDataSent",
+    .severity = ALARM_SEVERITY_MAJOR,
+    .type = ALARM_TYPE_PROCESSING_ERROR_ALARM,
+    .object_instance = 0,
+    .state = ALARM_STATE_CLEARED,
+    .timeout = 0,
+};
+
 static const alarm_t *alarms[] = {
     &alarm_internal_connection_loss,
     &alarm_load_downlink_exceeded_warning,
+    &alarm_wrong_data,
     0
 };
 
@@ -76,6 +86,12 @@ int alarms_init(const config_t *config) {
         log_error("asprintf failed");
         goto failed;
     }
+
+    asprintf(&alarm_wrong_data.object_instance, "ManagedElement=%s", alarms_config->info.node_id);
+    if(alarm_wrong_data.object_instance == 0) {
+        log_error("asprintf failed");
+        goto failed;
+    }z
 
     if (NODE_HAS_DU(config->info.node_type)) {
         asprintf(&alarm_load_downlink_exceeded_warning.object_instance, "ManagedElement=%s,GNBDUFunction=%d,NRCellDU=0", alarms_config->info.node_id, alarms_config->info.gnb_du_id);
@@ -218,25 +234,40 @@ int alarms_data_feed(const alarms_data_t *alarms_data) {
         log_error("alarms_data is null");
         goto failed;
     }
+    if(alarms_data->correct_data){
+        if(alarm_wrong_data.state == ALARM_STATE_RAISED) {
+            alarm_wrong_data.state = ALARM_STATE_CLEAR;
+        }
+        else if(alarm_wrong_data.state == ALARM_STATE_RAISE) {
+            alarm_wrong_data.state = ALARM_STATE_CLEARED;
+        }
 
-    if(alarms_data->load > alarms_config->alarms.load_downlink_exceeded_warning_threshold) {
-        if(alarm_load_downlink_exceeded_warning.state == ALARM_STATE_CLEARED) {
-            alarm_load_downlink_exceeded_warning.state = ALARM_STATE_RAISE;
-            alarm_load_downlink_exceeded_warning.timeout = alarms_config->alarms.load_downlink_exceeded_warning_timeout;
+        if(alarms_data->load > alarms_config->alarms.load_downlink_exceeded_warning_threshold) {
+            if(alarm_load_downlink_exceeded_warning.state == ALARM_STATE_CLEARED) {
+                alarm_load_downlink_exceeded_warning.state = ALARM_STATE_RAISE;
+                alarm_load_downlink_exceeded_warning.timeout = alarms_config->alarms.load_downlink_exceeded_warning_timeout;
+            }
+            else if(alarm_load_downlink_exceeded_warning.state == ALARM_STATE_CLEAR) {
+                alarm_load_downlink_exceeded_warning.state = ALARM_STATE_RAISED;
+                alarm_load_downlink_exceeded_warning.timeout = alarms_config->alarms.load_downlink_exceeded_warning_timeout;
+            }
         }
-        else if(alarm_load_downlink_exceeded_warning.state == ALARM_STATE_CLEAR) {
-            alarm_load_downlink_exceeded_warning.state = ALARM_STATE_RAISED;
-            alarm_load_downlink_exceeded_warning.timeout = alarms_config->alarms.load_downlink_exceeded_warning_timeout;
+        else {
+            if(alarm_load_downlink_exceeded_warning.state == ALARM_STATE_RAISED) {
+                alarm_load_downlink_exceeded_warning.state = ALARM_STATE_CLEAR;
+                alarm_load_downlink_exceeded_warning.timeout = alarms_config->alarms.load_downlink_exceeded_warning_timeout;
+            }
+            else if(alarm_load_downlink_exceeded_warning.state == ALARM_STATE_RAISE) {
+                alarm_load_downlink_exceeded_warning.state = ALARM_STATE_CLEARED;
+                alarm_load_downlink_exceeded_warning.timeout = alarms_config->alarms.load_downlink_exceeded_warning_timeout;
+            }
         }
-    }
-    else {
-        if(alarm_load_downlink_exceeded_warning.state == ALARM_STATE_RAISED) {
-            alarm_load_downlink_exceeded_warning.state = ALARM_STATE_CLEAR;
-            alarm_load_downlink_exceeded_warning.timeout = alarms_config->alarms.load_downlink_exceeded_warning_timeout;
+    } else {
+        if(alarm_wrong_data.state == ALARM_STATE_CLEARED) {
+            alarm_wrong_data.state = ALARM_STATE_RAISE;
         }
-        else if(alarm_load_downlink_exceeded_warning.state == ALARM_STATE_RAISE) {
-            alarm_load_downlink_exceeded_warning.state = ALARM_STATE_CLEARED;
-            alarm_load_downlink_exceeded_warning.timeout = alarms_config->alarms.load_downlink_exceeded_warning_timeout;
+        else if(alarm_wrong_data.state == ALARM_STATE_CLEAR){
+            alarm_wrong_data.state = ALARM_STATE_RAISED;
         }
     }
 
@@ -284,7 +315,7 @@ void alarms_loop() {
             default:
                 break;
         }
-        
+
         alarm++;
     }
 }

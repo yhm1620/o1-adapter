@@ -83,7 +83,7 @@ int main(int argc, char **argv) {
             }
         }
     }
-    
+
     // configuration init
     log("initializing config from %s", config_file);
     rc = config_init(config_file);
@@ -173,11 +173,21 @@ int main(int argc, char **argv) {
             char *json = telnet_get_o1_stats();
             if(json == 0) {
                 log_error("telnet_get_o1_stats() failed")
+
                 break;
             }
             oai_data_t *oai_data = oai_data_parse_json(json, nt);
             free(json);
             if(oai_data == 0) {
+                alarms_data_t alarms_data = {
+                    .correct_data = false,
+                };
+
+                rc = alarms_data_feed(&alarms_data);
+                if(rc) {
+                    log_error("alarms_data_feed failed");
+                    goto failure;
+                }
                 log_error("oai_data_parse_json() failed")
                 break;
             }
