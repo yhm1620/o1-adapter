@@ -97,6 +97,11 @@ int ves_init(const config_t *config) {
         log_error("ves_template_file_ready failed");
         goto failed;
     }
+    ves_template_moi_changes = file_read_content(config->ves.template.moi_changes);
+    if(ves_template_moi_changes == 0) {
+        log_error("ves_template_moi_changes failed");
+        goto failed;
+    }
 
     ves_template_heartbeat = file_read_content(config->ves.template.heartbeat);
     if(ves_template_heartbeat == 0) {
@@ -159,6 +164,10 @@ void ves_free() {
     ves_template_pnf_registration = 0;
     free(ves_template_file_ready);
     ves_template_file_ready = 0;
+    
+    free(ves_template_moi_changes);
+    ves_template_moi_changes = 0;
+
     free(ves_template_heartbeat);
     ves_template_heartbeat = 0;
 
@@ -547,6 +556,93 @@ failed:
     free(content);
     return 1;
 }
+int ves_moi_changes_execute(const ves_moi_changes_t *data) {
+    char *content = 0;
+    int rc;
+
+    if(data == 0) { log_error("data is null"); goto failed; }
+    if(!(ves_common_header.info.vendor && ves_common_header.info.managed_element_id)) {
+        log_error("unset VES information");
+        goto failed;
+    }
+
+    char *domain     = "stndDefined";
+    char *event_type = "OAI_Provisioning";
+    char *priority   = "Medium";
+
+    content = strdup(ves_template_moi_changes);
+    if(content == 0) { log_error("strdup failed"); goto failed; }
+
+    // MOI-specific replacements only -- @domain@, @priority@, @vendor@,
+    // @seqId@, @timestampMicrosec@, @timestampISO3milisec@, @node-id@,
+    // @managed-element-id@ are ALL handled by ves_execute()
+
+    content = str_replace_inplace(content, "@event-id@", data->event_id);
+    if(content == 0) { log_error("str_replace_inplace() failed for event-id"); goto failed; }
+
+    content = str_replace_inplace(content, "@nf-naming-code@", data->nf_naming_code);
+    if(content == 0) { log_error("str_replace_inplace() failed for nf-naming-code"); goto failed; }
+
+    content = str_replace_inplace(content, "@nfc-naming-code@", data->nfc_naming_code);
+    if(content == 0) { log_error("str_replace_inplace() failed for nfc-naming-code"); goto failed; }
+
+    content = str_replace_inplace(content, "@reporting-entity-id@", data->reporting_entity_id);
+    if(content == 0) { log_error("str_replace_inplace() failed for reporting-entity-id"); goto failed; }
+
+    content = str_replace_inplace(content, "@reporting-entity-name@", data->reporting_entity_name);
+    if(content == 0) { log_error("str_replace_inplace() failed for reporting-entity-name"); goto failed; }
+
+    content = str_replace_inplace(content, "@source-id@", data->source_id);
+    if(content == 0) { log_error("str_replace_inplace() failed for source-id"); goto failed; }
+
+    content = str_replace_inplace(content, "@source-name@", data->source_name);
+    if(content == 0) { log_error("str_replace_inplace() failed for source-name"); goto failed; }
+
+    content = str_replace_inplace(content, "@timezone-offset@", data->timezone_offset);
+    if(content == 0) { log_error("str_replace_inplace() failed for timezone-offset"); goto failed; }
+
+    content = str_replace_inplace(content, "@href@", data->href);
+    if(content == 0) { log_error("str_replace_inplace() failed for href"); goto failed; }
+
+    content = str_replace_inplace(content, "@system-dn@", data->system_dn);
+    if(content == 0) { log_error("str_replace_inplace() failed for system-dn"); goto failed; }
+
+    content = str_replace_inplace(content, "@additional-text@", data->additional_text);
+    if(content == 0) { log_error("str_replace_inplace() failed for additional-text"); goto failed; }
+
+    content = str_replace_inplace(content, "@source-indicator@", data->source_indicator);
+    if(content == 0) { log_error("str_replace_inplace() failed for source-indicator"); goto failed; }
+
+    content = str_replace_inplace(content, "@path@", data->path);
+    if(content == 0) { log_error("str_replace_inplace() failed for path"); goto failed; }
+
+    content = str_replace_inplace(content, "@operation@", data->operation);
+    if(content == 0) { log_error("str_replace_inplace() failed for operation"); goto failed; }
+
+    content = str_replace_inplace(content, "@value-json@", data->value_json);
+    if(content == 0) { log_error("str_replace_inplace() failed for value-json"); goto failed; }
+
+    char buf[32];
+
+    snprintf(buf, sizeof(buf), "%d", data->notification_id);
+    content = str_replace_inplace(content, "@notification-id@", buf);
+    if(content == 0) { log_error("str_replace_inplace() failed for notification-id"); goto failed; }
+
+    snprintf(buf, sizeof(buf), "%d", data->moi_notification_id);
+    content = str_replace_inplace(content, "@moi-notification-id@", buf);
+    if(content == 0) { log_error("str_replace_inplace() failed for moi-notification-id"); goto failed; }
+
+    rc = ves_execute(content, domain, event_type, priority);
+    if(rc != 0) { log_error("ves_execute() failed"); goto failed; }
+
+    free(content);
+    content = 0;
+    return rc;
+
+failed:
+    free(content);
+    return 1;
+}
 
 int ves_heartbeat_execute() {
     char *content = 0;
@@ -589,4 +685,21 @@ int ves_heartbeat_execute() {
 failed:
     free(content);
     return 1;
+}
+int ves_notify_moi_changes(void)
+{
+    printf("notifyMOIChanges function called\n");
+    if (!ves_template_moi_changes) {
+        printf("notifyMOIChanges template not loaded\n");
+        return -1;
+    }
+
+    printf("Sending notifyMOIChanges VES event\n");
+
+    return ves_execute(
+        ves_template_moi_changes,
+        "stndDefined",
+        "notifyMOIChanges",
+        "Low"
+    );
 }

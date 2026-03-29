@@ -27,10 +27,9 @@
 #include "common/log.h"
 #include "netconf_session.h"
 #include "telnet/telnet.h"
-
 #include <sysrepo.h>
 #include <libyang/libyang.h>
-
+#include "ves/ves.h"
 #define MAX_XPATH_ENTRIES 200
 
 static char *xpath_running[MAX_XPATH_ENTRIES] = {0};
@@ -1676,6 +1675,11 @@ checkInvalidEdit:
         sr_free_change_iter(it);
         it = 0;
     }
+        /* trigger notifyMOIChanges event */
+        if (event == SR_EV_DONE) {
+        printf("MOI change committed -> sending VES notifyMOIChanges\n");
+        ves_notify_moi_changes();
+}
 
     free(change_path);
     if(it) {

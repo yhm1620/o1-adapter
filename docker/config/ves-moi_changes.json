@@ -1,0 +1,47 @@
+{
+    "event": {
+      "commonEventHeader": {
+        "version": "4.1",
+        "vesEventListenerVersion": "7.2",
+        "domain": "@domain@",
+        "stndDefinedNamespace": "3GPP-Provisioning",
+        "eventId": "@event-id@",
+        "eventName": "ves_stdnDefined_3GPP-Provisioning",
+        "nfNamingCode": "@nf-naming-code@",
+        "nfVendorName": "@vendor@",
+        "nfcNamingCode": "@nfc-naming-code@",
+        "priority": "@priority@",
+        "reportingEntityId": "",
+        "reportingEntityName": "ManagedElement=@node-id@",
+        "sequence": @seqId@,
+        "sourceId": "@managed-element-id@",
+        "sourceName": "@node-id@",
+        "startEpochMicrosec": @timestampMicrosec@,
+        "lastEpochMicrosec": @timestampMicrosec@,
+        "timeZoneOffset": "@timezone-offset@"
+      },
+      "stndDefinedFields": {
+        "schemaReference": "https://forge.3gpp.org/rep/sa5/MnS/blob/Rel16/OpenAPI/provMnS.yaml#/components/schemas/NotifyMoiChanges",
+        "data": {
+          "href": "@href@",
+          "notificationId": "@notification-id@",
+          "notificationType": "notifyMOIChanges",
+          "eventTime": "@timestampISO3milisec@",
+          "systemDN": "ManagedElement=@node-id@",
+          "moiChanges": [
+            {
+              "notificationId": "@moi-notification-id@",
+              "correlatedNotifications": [],
+              "additionalText": "Have fun!",
+              "sourceIndicator": "@source-indicator@",
+              "path": "@path@",
+              "operation": "@operation@",
+              "value": "@value-json@"
+            }
+          ]
+        },
+        "stndDefinedFieldsVersion": "1.0"
+      }
+    }
+  }
+  
