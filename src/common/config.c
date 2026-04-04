@@ -246,6 +246,24 @@ int config_init(const char *filename) {
         log_error("config json strdup error");
         goto failure;
     }
+        object = cJSON_GetObjectItem(template, "moi-changes");
+    if(object == 0) {
+        log_error("config json parser error: moi_changes");
+        goto failure;
+    }
+    strobject = cJSON_GetStringValue(object);
+    if(strobject == 0) {
+        log_error("config json strobject null");
+        goto failure;
+    }
+    config.ves.template.moi_changes = strdup(strobject);
+    if(config.ves.template.moi_changes == 0) {
+        log_error("config json strdup error");
+        goto failure;
+    }
+
+    log_error("DEBUG moi_changes parsed = [%s]", config.ves.template.moi_changes);
+
     object = cJSON_GetObjectItem(template, "pm-data");
     if(object == 0) {
         log_error("config json parser error: pm-data");

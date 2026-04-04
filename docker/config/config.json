@@ -16,6 +16,7 @@
             "pnf-registration": "/adapter/config/ves-pnf-registration.json",
             "file-ready": "/adapter/config/ves-file-ready.json",
             "heartbeat": "/adapter/config/ves-heartbeat.json",
+            "moi-changes": "/adapter/config/ves-moi_changes.json",
             "pm-data": "/adapter/config/pmData-measData.xml"
         },
 

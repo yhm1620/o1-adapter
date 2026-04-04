@@ -50,6 +50,30 @@ typedef struct ves_alarm {
     int notification_id;
 } ves_alarm_t;
 
+typedef struct ves_moi_changes {
+    char *event_id;
+    char *nf_naming_code;
+    char *nfc_naming_code;
+    char *reporting_entity_id;
+    char *reporting_entity_name;
+    char *source_id;
+    char *source_name;
+    char *timezone_offset;
+    char *href;
+    char *timestamp_iso;
+    char *system_dn;
+    char *additional_text;
+    char *source_indicator;
+    char *path;
+    char *operation;
+    char *value_json;           // raw JSON object e.g. "{\"key\":\"val\"}"
+    int   sequence_id;
+    int   notification_id;
+    int   moi_notification_id;
+    long long start_timestamp_microsec;
+    long long last_timestamp_microsec;
+} ves_moi_changes_t;
+
 int ves_init(const config_t *config);
 int ves_set_info(const ves_info_t *info);
 void ves_free();
@@ -59,4 +83,6 @@ int ves_pnf_registration_execute(const ves_pnf_registration_data_t *data);
 int ves_fileready_execute(const ves_file_ready_t *data);
 int ves_alarm_new_execute(const ves_alarm_t *data);
 int ves_alarm_clear_execute(const ves_alarm_t *data);
+int ves_moi_changes_execute(const ves_moi_changes_t *data);
+int ves_notify_moi_changes(void);
 int ves_heartbeat_execute();
