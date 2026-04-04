@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: CC-BY-4.0 -->
+
 **OpenAirInterface O1-Adapter**
 
 **Table of Contents**
@@ -217,25 +219,17 @@ See directory "dictionary".
 
 ### Tools, versions and license
 
-  * Development environment:
-    - Docker: Docker version 25.0.3, build 4debf41
-    - Docker Compose: Docker Compose version v2.23.0
-    - OS: Ubuntu 22.02 under Docker
-    - Compiler, Linker: gcc (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0
-    - make: GNU Make 4.3
+The source code is distributed under [**Collaborative Standards Software
+License (CSSL) v1.0**](LICENSE). Some files, such as for orchestration,
+are distributed under [MIT license](preferred)(MIT.txt). Documentation is
+distributed under [Creative Commons Attribution 4.0 International
+license](LICENSES/preferred/CC-BY-4.0.txt).
 
-  * License conditions:
-    - libssh [LGPL](https://git.libssh.org/projects/libssh.git/tree/COPYING)
-    - libyang [BSD-3](https://github.com/CESNET/libyang/blob/master/LICENSE)
-    - sysrepo [BSD-3](https://github.com/sysrepo/sysrepo/blob/master/LICENSE)
-    - libnetconf2 [BSD-3](https://github.com/CESNET/libnetconf2/blob/master/LICENSE)
-    - netopeer2 [BSD-3](https://github.com/CESNET/netopeer2/blob/master/LICENSE)
-    - curl [curl, BSD-3, BSD-4, ISC](https://github.com/curl/curl/tree/master/LICENSES)
-    - cjson [MIT](https://github.com/DaveGamble/cJSON/blob/master/LICENSE)
-    - libtelnet [public domain](https://github.com/seanmiddleditch/libtelnet/blob/develop/COPYING)
-    - openssh | no sourcecode used, only binary [BSD-like](https://www.openssh.com/)
-    - vsftpd | no sourcecode used, only binary [GPL2](https://github.com/dagwieers/vsftpd/blob/master/COPYING)
+For more details of the license, refer to the `LICENSES` directory for a list
+of preferred and exceptionally-applied licenses.
 
+However, the source code also contains third party software that is
+acknowledged in the [NOTICE](./NOTICE) file.
 
 ### Directory structure
 

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: LicenseRef-CSSL-1.0
+# Copyright: Fraunhofer Heinrich Hertz Institute
+
 FROM python:3.11-slim-bullseye
 
 COPY requirements.txt .
