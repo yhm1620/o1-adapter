@@ -24,12 +24,21 @@
 #pragma once
 
 #include "common/config.h"
+#define MAXMETRICS 10
+extern char **performanceMetricsNames;
 
 typedef struct pm_data {
     int numUes;
     int load;
     long int ue_thp_dl_sum;
     long int ue_thp_ul_sum;
+    long int ue_thp_unres_dl_sum;
+    long int ue_thp_unres_ul_sum;
+    long int pdcp_sdu_volume_ul;
+    long int pdcp_sdu_volume_dl;
+    long int pdcp_pdu_volume_ul;
+    long int pdcp_pdu_volume_dl;
+    long int packetDropRateDl;
 } pm_data_t;
 
 typedef struct pm_data_info {
